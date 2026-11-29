@@ -614,15 +614,60 @@ subroutine splcw(me,ndim,xdata,l1xdat,ydata,wdata,ndata,xmin,xmax, &
                                  !! becoming poorly conditioned.  `XTRAP` serves as
                                  !! a weight for these constraints, and thus may
                                  !! be used to control smoothness in data sparse
-                                 !! areas.  Experience indicates that unity is a
-                                 !! good first guess for this parameter.
+                                 !! areas.
+                                 !!
+                                 !!#### Choosing `XTRAP`:
+                                 !! The best value depends on the scaling of the
+                                 !! problem, and unity (suggested by the original
+                                 !! documentation) can over-smooth badly. Each
+                                 !! constraint is a 2nd derivative of the spline
+                                 !! (a 1st derivative at the boundary), so its
+                                 !! size scales like `1/DX**2`, and it is weighted
+                                 !! by `XTRAP` times the shortfall of data weight
+                                 !! in that rectangle (expected minus actual), while
+                                 !! the data equations have weight `WDATA` (or 1).
+                                 !! So the constraints become stronger with more
+                                 !! nodes, more data, and more curvature in the
+                                 !! function, and can dominate the data equations
+                                 !! even where the data is dense (with scattered data,
+                                 !! random fluctuations flag many interior rectangles
+                                 !! as data sparse). For example, fitting 2000 scattered
+                                 !! points in a unit disk with 20x20 nodes, `XTRAP=1`
+                                 !! gave errors of about 0.5 at the data points
+                                 !! (function values of order 1), while `XTRAP=1e-4`
+                                 !! gave about 1e-3 (see the `scattered_2d` example).
+                                 !!
+                                 !! Suggestions:
+                                 !!
+                                 !! * Start with a small value (e.g., `1e-3` to `1e-6`)
+                                 !!   and compare the fit to the data (e.g., the maximum
+                                 !!   or RMS residual at the data points) for a few values.
+                                 !!   Use the largest value that does not noticeably
+                                 !!   increase the residual.
+                                 !! * Increase it if the spline oscillates or grows
+                                 !!   unreasonably in regions without data.
+                                 !! * Reconsider the value if `NODES`, the number of
+                                 !!   data points, or the scaling of `XDATA`/`YDATA`
+                                 !!   change significantly.
+                                 !! * Data on a regular grid can also be flagged as
+                                 !!   sparse, since the number of data points assigned
+                                 !!   to each node can alias with the node spacing.
+                                 !!   If the data covers the whole node grid, `XTRAP=0`
+                                 !!   may be the best choice.
                                  !!
                                  !!#### Note:
                                  !! If `XTRAP` is zero, substantial
                                  !! portions of the routine will be
                                  !! skipped, but a singular matrix
                                  !! can result if large portions of
-                                 !! the region are without data.
+                                 !! the region are without data (for example,
+                                 !! the corners of the node grid when the data
+                                 !! fills a circular region). Only an exactly
+                                 !! singular matrix is detected (`IERROR=107`); a
+                                 !! nearly singular one can return meaningless
+                                 !! coefficients with `IERROR=0`. Use a small
+                                 !! nonzero `XTRAP` whenever the data does not
+                                 !! cover the whole node grid, and check the fit.
     integer,intent(in) :: nodes(ndim) !! A vector of integers describing the number of
                                       !! nodes along each axis.  `NODES(IDIM)` is the
                                       !! number of nodes (counting endpoints) along
@@ -685,7 +730,8 @@ subroutine splcw(me,ndim,xdata,l1xdat,ydata,wdata,ndata,xmin,xmax, &
                                   !! * `107`  [[suprls]] failure (usually insufficient
                                   !!   data) -- ordinarily occurs only if
                                   !!   `XTRAP` is zero or `WDATA` contains all
-                                  !!   zeros.
+                                  !!   zeros.  Note that a nearly singular
+                                  !!   system is not detected (see `XTRAP`).
 
     real(wp),dimension(:),allocatable :: x
     real(wp),dimension(:),allocatable :: row !! a row of the least squares matrix

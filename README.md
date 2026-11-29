@@ -40,6 +40,18 @@ To run the unit tests:
 fpm test --profile release
 ```
 
+## Examples
+
+[`example/scattered_2d.f90`](example/scattered_2d.f90) fits a spline to scattered 2D data (e.g., values on an unstructured mesh), evaluates it on a regular quad mesh, and fits back to the original points. It also shows the effect of the `xtrap` smoothing parameter, whose best value depends on the problem (see the documentation for `splcw`). To run it:
+
+```
+fpm run --example scattered_2d
+```
+
+![scattered_2d](media/scattered_2d.png)
+
+## Using splpak in your project
+
 To use `splpak` within your fpm project, add the following to your `fpm.toml` file:
 ```toml
 [dependencies]
