@@ -1437,8 +1437,6 @@ subroutine suprls(me,i,rowi,n,bi,a,nn,soln,err,ier)
     logical :: complete_reduction !! Routine entered with `I<=0` means complete
                                   !! the reduction and store the solution in `SOLN`.
 
-    real(wp),parameter :: tol = 1.0e-18_wp !! small number tolerance
-
     ier = 0
     complete_reduction = i <= 0
 
@@ -1507,19 +1505,14 @@ subroutine suprls(me,i,rowi,n,bi,a,nn,soln,err,ier)
                     do j = 1,me%k1
                         idiag = idiag + (me%np1-j+2)
                         i1 = me%il1 + j
-                        if (abs(a(i1))<=tol) then
-                            s = sqrt(a(idiag)*a(idiag))
-                        else if (abs(a(idiag))<tol) then
-                            s = sqrt(a(i1)*a(i1))
-                        else
-                            s = sqrt(a(idiag)*a(idiag)+a(i1)*a(i1))
-                        end if
+                        ! hypot avoids overflow/underflow, and dividing by s
+                        ! (rather than multiplying by 1/s) keeps |cn|,|sn| <= 1.
+                        s = hypot(a(idiag),a(i1))
                         if (s==0.0_wp) cycle
                         temp = a(idiag)
                         a(idiag) = s
-                        s = 1.0_wp/s
-                        cn = temp*s
-                        sn = a(i1)*s
+                        cn = temp/s
+                        sn = a(i1)/s
                         jp1 = j + 1
                         do j1 = jp1,me%np1
                             jdel = j1 - j
@@ -1540,7 +1533,9 @@ subroutine suprls(me,i,rowi,n,bi,a,nn,soln,err,ier)
                         do ii = i1,i2,me%np1
                             s = s + a(ii)*a(ii)
                         end do
-                        if (s==0.0_wp) cycle
+                        ! treat as zero if the squared norm underflows (1/(temp*a(idiag))
+                        ! below would overflow). these are roundoff-level values.
+                        if (s<tiny(1.0_wp)) cycle
                         temp = a(idiag)
                         a(idiag) = sqrt(s)
                         if (temp>0.0_wp) a(idiag) = -a(idiag)
@@ -1599,7 +1594,8 @@ subroutine suprls(me,i,rowi,n,bi,a,nn,soln,err,ier)
                     do ii = i1,i2,me%np1
                         s = s + a(ii)*a(ii)
                     end do
-                    if (s==0.0_wp) cycle
+                    ! treat as zero if the squared norm underflows (see above).
+                    if (s<tiny(1.0_wp)) cycle
                     temp = a(i1)
                     a(i1) = sqrt(s)
                     if (temp>0.0_wp) a(i1) = -a(i1)
