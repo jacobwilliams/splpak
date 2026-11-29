@@ -1,0 +1,1606 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="Fitting (least squares) a multidimensional cubic spline to arbitrarily located data">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>splcw &ndash; splpak</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">splpak </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../sourcefile/splpak.f90.html">Source File</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>splcw
+      <small>Subroutine</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title="31.1% of total for procedures.">217 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/splpak.F90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+                <li class="breadcrumb-item"><a href='../sourcefile/splpak.f90.html'>splpak.F90</a></li>
+                <li class="breadcrumb-item"><a href='../module/splpak_module.html'>splpak_module</a></li>
+            <li class="breadcrumb-item active" aria-current="page">splcw</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+  
+  <div class="row">
+    <div class="col-md-3 hidden-xs hidden-sm visible-md visible-lg">
+      <div id="sidebar">
+      <h3>Contents</h3>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+    <div class="card card-primary">
+      <div class="card-header text-left"><h3 class="card-title">Source Code</h3></div>
+      <div class="list-group">
+        <a class="list-group-item" href="../proc/splcw.html#src">splcw</a>
+      </div>
+    </div>
+
+
+  </div>
+
+    </div>
+    
+    <div class="col-md-9" id='text'>
+    <h2>private  subroutine splcw(me, ndim, xdata, l1xdat, ydata, wdata, ndata, xmin, xmax, nodes, xtrap, coef, ncf, work, nwrk, ierror)  
+</h2>
+    
+
+    <p>N-dimensional cubic spline coefficient
+  calculation by weighted least squares on
+  arbitrarily located data.</p>
+<p>The spline (or its derivatives) may then be
+  evaluated by using function <a href="../proc/splfe.html">splfe</a> (or <a href="../proc/splde.html">splde</a>).</p>
+<p>A grid of evenly spaced nodes in NDIM space is
+  defined by the arguments XMIN, XMAX and NODES.
+  A linear basis for the class of natural splines
+  on these nodes is formed, and a set of
+  corresponding coefficients is computed in the
+  array COEF.  These coefficients are chosen to
+  minimize the weighted sum of squared errors
+  between the spline and the arbitrarily located
+  data values described by the arguments XDATA,
+  YDATA and NDATA.  The smoothness of the spline
+  in data sparse areas is controlled by the
+  argument XTRAP.</p>
+<h3>Note</h3>
+<p>In order to understand the arguments of this
+  routine, one should realize that the node grid
+  need not bear any particular relation to the
+  data points.  In the theory of exact-fit
+  interpolatory splines, the nodes would in fact
+  be data locations, but in this case they serve
+  only to define the class of splines from which
+  the approximating function is chosen.  This
+  node grid is a rectangular arrangement of
+  points in NDIM space, with the restriction that
+  along any coordinate direction the nodes are
+  equally spaced.  The class of natural splines
+  on this grid of nodes (NDIM-cubic splines whose
+  2nd derivatives normal to the boundaries are 0)
+  has as many degrees of freedom as the grid has
+  nodes.  Thus the smoothness or flexibility of
+  the splines is determined by the choice of the
+  node grid.</p>
+<h3>Algorithm</h3>
+<p>An overdetermined system of linear equations
+  is formed -- one equation for each data point
+  plus equations for derivative constraints.
+  This system is solved using subroutine <a href="../proc/suprls.html">suprls</a>.</p>
+<h3>Accuracy</h3>
+<p>If there is exactly one data point in the
+  near vicinity of each node and no extra data,
+  the resulting spline will agree with the
+  data values to machine accuracy.  However, if
+  the problem is overdetermined or the sparse
+  data option is utilized, the accuracy is hard
+  to predict.  Basically, smooth functions
+  require fewer nodes than rough ones for the
+  same accuracy.</p>
+<h3>Timing</h3>
+<p>The execution time is roughly proportional
+  to <code>NDATA*NCOF**2</code> where <code>NCOF = NODES(1)*...*NODES(NDIM)</code>.</p>
+
+    <h3>Type Bound</h3>
+    <p><a href='../type/splpak_type.html'>splpak_type</a></p>
+
+    <h3>Arguments</h3>
+        <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~4"></span>
+              class(<a href='../type/splpak_type.html'>splpak_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ndim~3"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ndim</strong></td>
+            <td>
+                <p>The dimensionality of the problem.  The
+spline is a function of <code>NDIM</code> variables or
+coordinates and thus a point in the
+independent variable space is an <code>NDIM</code> vector.
+<code>NDIM</code> must be <code>&gt;= 1</code>.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-xdata~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>xdata</strong>(l1xdat,ndata)</td>
+            <td>
+                <p>A collection of locations for the data
+values, i.e., points from the independent
+variable space.  This collection is a
+2-dimensional array whose 1st dimension
+indexes the <code>NDIM</code> coordinates of a given point
+and whose 2nd dimension labels the data
+point.  For example, the data point with
+label <code>IDATA</code> is located at the point
+<code>(XDATA(1,IDATA),...,XDATA(NDIM,IDATA))</code> where
+the elements of this vector are the values of
+the <code>NDIM</code> coordinates.  The location, number
+and ordering of the data points is arbitrary.
+The dimension of <code>XDATA</code> is assumed to be
+<code>XDATA(L1XDAT,NDATA)</code>.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-l1xdat~2"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>l1xdat</strong></td>
+            <td>
+                <p>The length of the 1st dimension of <code>XDATA</code> in
+ the calling program.  <code>L1XDAT</code> must be <code>&gt;= NDIM</code>.</p>
+<h4>Note:</h4>
+<p>For 1-dimensional problems <code>L1XDAT</code> is usually 1.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ydata~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ydata</strong>(ndata)</td>
+            <td>
+                <p>A collection of data values corresponding to
+the points in <code>XDATA</code>.  <code>YDATA(IDATA)</code> is the
+data value associated with the point
+<code>(XDATA(1,IDATA),...,XDATA(NDIM,IDATA))</code> in the
+independent variable space.  The spline whose
+coefficients are computed by this routine
+approximates these data values in the least
+squares sense.  The dimension is assumed to be
+<code>YDATA(NDATA)</code>.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-wdata~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>wdata</strong>(:)</td>
+            <td>
+                <p>A collection of weights.  <code>WDATA(IDATA)</code> is a
+ weight associated with the data point
+ labelled <code>IDATA</code>.  It should be non-negative,
+ but may be of any magnitude.  The weights
+ have the effect of forcing greater or lesser
+ accuracy at a given point as follows: this
+ routine chooses coefficients to minimize the
+ sum over all data points of the quantity</p>
+<div class="codehilite"><pre><span></span><code><span class="w">   </span><span class="p">(</span><span class="n">WDATA</span><span class="p">(</span><span class="n">IDATA</span><span class="p">)</span><span class="o">*</span><span class="p">(</span><span class="n">YDATA</span><span class="p">(</span><span class="n">IDATA</span><span class="p">)</span><span class="w"> </span><span class="c">! spline value at XDATA(IDATA)))**2.</span>
+</code></pre></div>
+
+<p>Thus, if the reliability
+ of a data point is known to be low, the
+ corresponding weight may be made small
+ (relative to the other weights) so that the
+ sum over all data points is affected less by
+ discrepencies at the unreliable point.  Data
+ points with zero weight are completely
+ ignored.</p>
+<h4>Note:</h4>
+<p>If <code>WDATA(1)</code> is <code>&lt; 0</code>, the other
+ elements of <code>WDATA</code> are not
+ referenced, and all weights are
+ assumed to be unity.</p>
+<p>The dimension is assumed to be <code>WDATA(NDATA)</code>
+ unless <code>WDATA(1) &lt; 0.</code>, in which case the
+ dimension is assumed to be 1.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ndata~2"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ndata</strong></td>
+            <td>
+                <p>The number of data points mentioned in the
+above arguments.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-xmin~3"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>xmin</strong>(ndim)</td>
+            <td>
+                <p>A vector describing the lower extreme corner
+of the node grid.  A set of evenly spaced
+nodes is formed along each coordinate axis
+and <code>XMIN(IDIM)</code> is the location of the first
+node along the <code>IDIM</code> axis.  The dimension is
+assumed to be <code>XMIN(NDIM)</code>.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-xmax~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>xmax</strong>(ndim)</td>
+            <td>
+                <p>A vector describing the upper extreme corner
+of the node grid.  A set of evenly spaced
+nodes is formed along each coordinate axis
+and <code>XMAX(IDIM)</code> is the location of the last
+node along the <code>IDIM</code> axis.  The dimension is
+assumed to be <code>XMAX(NDIM)</code>.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-nodes~3"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>nodes</strong>(ndim)</td>
+            <td>
+                <p>A vector of integers describing the number of
+ nodes along each axis.  <code>NODES(IDIM)</code> is the
+ number of nodes (counting endpoints) along
+ the <code>IDIM</code> axis and determines the flexibility
+ of the spline in that coordinate direction.
+ <code>NODES(IDIM)</code> must be <code>&gt;= 4</code>, but may be as
+ large as the arrays <code>COEF</code> and <code>WORK</code> allow.
+ The dimension is assumed to be <code>NODES(NDIM)</code>.</p>
+<h4>Note:</h4>
+<p>The node grid is completely defined by
+ the arguments <code>XMIN</code>, <code>XMAX</code> and <code>NODES</code>.
+ The spacing of this grid in the <code>IDIM</code>
+ coordinate direction is:</p>
+<div class="codehilite"><pre><span></span><code><span class="w">   </span><span class="n">DX</span><span class="p">(</span><span class="nb">IDIM</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">XMAX</span><span class="p">(</span><span class="nb">IDIM</span><span class="p">)</span><span class="o">-</span><span class="n">XMIN</span><span class="p">(</span><span class="nb">IDIM</span><span class="p">))</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="n">NODES</span><span class="p">(</span><span class="nb">IDIM</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span><span class="p">).</span>
+</code></pre></div>
+
+<p>A node in this grid may be indexed by
+ an <code>NDIM</code> vector of integers
+ <code>(IN(1),...,IN(NDIM))</code> where
+ <code>1 &lt;= IN(IDIM) &lt;= NODES(IDIM)</code>.
+ The location of such a node may be
+ represented by an <code>NDIM</code> vector
+ <code>(X(1),...,X(NDIM))</code> where
+ <code>X(IDIM) = XMIN(IDIM) + (IN(IDIM)-1) * DX(IDIM)</code>.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-xtrap~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>xtrap</strong></td>
+            <td>
+                <p>A parameter to control extrapolation to data
+ sparse areas.  The region described by <code>XMIN</code>
+ and <code>XMAX</code> is divided into rectangles, the
+ number of which is determined by <code>NODES</code>, and
+ any rectangle containing a disproportionately
+ small number of data points is considered to
+ be data sparse (rectangle is used here to
+ mean <code>NDIM</code>-dimensional rectangle).  If <code>XTRAP</code>
+ is nonzero the least squares problem is
+ augmented with derivative constraints in the
+ data sparse areas to prevent the matrix from
+ becoming poorly conditioned.  <code>XTRAP</code> serves as
+ a weight for these constraints, and thus may
+ be used to control smoothness in data sparse
+ areas.</p>
+<h4>Choosing <code>XTRAP</code>:</h4>
+<p>The best value depends on the scaling of the
+ problem, and unity (suggested by the original
+ documentation) can over-smooth badly. Each
+ constraint is a 2nd derivative of the spline
+ (a 1st derivative at the boundary), so its
+ size scales like <code>1/DX**2</code>, and it is weighted
+ by <code>XTRAP</code> times the shortfall of data weight
+ in that rectangle (expected minus actual), while
+ the data equations have weight <code>WDATA</code> (or 1).
+ So the constraints become stronger with more
+ nodes, more data, and more curvature in the
+ function, and can dominate the data equations
+ even where the data is dense (with scattered data,
+ random fluctuations flag many interior rectangles
+ as data sparse). For example, fitting 2000 scattered
+ points in a unit disk with 20x20 nodes, <code>XTRAP=1</code>
+ gave errors of about 0.5 at the data points
+ (function values of order 1), while <code>XTRAP=1e-4</code>
+ gave about 1e-3 (see the <code>scattered_2d</code> example).</p>
+<p>Suggestions:</p>
+<ul>
+<li>Start with a small value (e.g., <code>1e-3</code> to <code>1e-6</code>)
+   and compare the fit to the data (e.g., the maximum
+   or RMS residual at the data points) for a few values.
+   Use the largest value that does not noticeably
+   increase the residual.</li>
+<li>Increase it if the spline oscillates or grows
+   unreasonably in regions without data.</li>
+<li>Reconsider the value if <code>NODES</code>, the number of
+   data points, or the scaling of <code>XDATA</code>/<code>YDATA</code>
+   change significantly.</li>
+<li>Data on a regular grid can also be flagged as
+   sparse, since the number of data points assigned
+   to each node can alias with the node spacing.
+   If the data covers the whole node grid, <code>XTRAP=0</code>
+   may be the best choice.</li>
+</ul>
+<h4>Note:</h4>
+<p>If <code>XTRAP</code> is zero, substantial
+ portions of the routine will be
+ skipped, but a singular matrix
+ can result if large portions of
+ the region are without data (for example,
+ the corners of the node grid when the data
+ fills a circular region). Only an exactly
+ singular matrix is detected (<code>IERROR=107</code>); a
+ nearly singular one can return meaningless
+ coefficients with <code>IERROR=0</code>. Use a small
+ nonzero <code>XTRAP</code> whenever the data does not
+ cover the whole node grid, and check the fit.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-coef~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>coef</strong>(ncf)</td>
+            <td>
+                <p>The array of coefficients computed by this
+routine.  Each coefficient corresponds to a
+particular basis function which in turn
+corresponds to a node in the node grid.  This
+correspondence between the node grid and the
+array <code>COEF</code> is as if <code>COEF</code> were an
+<code>NDIM</code>-dimensional Fortran array with
+dimensions <code>NODES(1),...,NODES(NDIM)</code>, i.e., to
+store the array linearly, the leftmost
+indices are incremented most frequently.
+Hence the length of the <code>COEF</code> array must equal
+or exceed the total number of nodes, which is
+<code>NODES(1)*...*NODES(NDIM)</code>.  The computed array
+<code>COEF</code> may be used with function <a href="../proc/splfe.html">splfe</a>
+(or <a href="../proc/splde.html">splde</a>) to evaluate the spline (or its
+derivatives) at an arbitrary point in <code>NDIM</code>
+space.  The dimension is assumed to be <code>COEF(NCF)</code>.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ncf~2"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ncf</strong></td>
+            <td>
+                <p>The length of the array <code>COEF</code> in the calling
+program.  If <code>NCF</code> is <code>&lt; NODES(1)*...*NODES(NDIM)</code>,
+a fatal error is diagnosed.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-work~2"></span>
+              real(kind=wp)
+            </td>
+<td></td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>work</strong>(nwrk)</td>
+            <td>
+                <p>A workspace array for solving the least
+squares matrix generated by this routine.
+Its required size is a function of the total
+number of nodes in the node grid.  This
+total, <code>NCOL = NODES(1)*...*NODES(NDIM)</code>, is
+also the number of columns in the least
+squares matrix.  See <code>NWRK</code> for the required
+length of the array <code>WORK</code>.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-nwrk~2"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>nwrk</strong></td>
+            <td>
+                <p>The length of the array <code>WORK</code> in the calling
+program.  If
+<code>NCOL = NODES(1)*...*NODES(NDIM)</code> is the total
+number of nodes, then <code>NWRK</code> must be at least
+<code>NCOL*(NCOL+5)/2 + 1</code>, plus an additional <code>NCOL</code>
+if <code>XTRAP</code> is nonzero.  <code>NCOL*(NCOL+1)</code> is
+sufficient when <code>NCOL &gt;= 6</code>.  A larger <code>NWRK</code>
+(up to <code>(NCOL+1)*(number of rows)</code>) is faster.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ierror~2"></span>
+              integer,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ierror</strong></td>
+            <td>
+                <p>An error flag with the following meanings:</p>
+<ul>
+<li><code>0</code>  No error.</li>
+<li><code>101</code>  <code>NDIM</code> is &lt; 1.</li>
+<li><code>102</code>  <code>NODES(IDIM)</code> is &lt; 4 for some <code>IDIM</code>.</li>
+<li><code>103</code>  <code>XMIN(IDIM) = XMAX(IDIM)</code> for some <code>IDIM</code>.</li>
+<li><code>104</code>  <code>NCF</code> (size of <code>COEF</code>) is <code>&lt; NODES(1)*...*NODES(NDIM)</code>.</li>
+<li><code>105</code>  <code>NDATA</code> is <code>&lt; 1</code>.</li>
+<li><code>106</code>  <code>NWRK</code> (size of <code>WORK</code>) is too small.</li>
+<li><code>107</code>  <a href="../proc/suprls.html">suprls</a> failure (usually insufficient
+  data) -- ordinarily occurs only if
+  <code>XTRAP</code> is zero or <code>WDATA</code> contains all
+  zeros.  Note that a nearly singular
+  system is not detected (see <code>XTRAP</code>).</li>
+</ul>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <br>
+    <div class="card">
+      <div class="card-header">
+  <h3 class="card-title">Calls</h3>
+      </div>
+      <div class="card-body">
+  <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (0)
+ -->
+<!-- Title: proc~~splcw~~CallsGraph Pages: 1 -->
+<svg id="procsplcwCallsGraph" width="411pt" height="154pt"
+ viewBox="0.00 0.00 411.00 154.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="proc~~splcw~~CallsGraph" class="graph" transform="scale(1 1) rotate(0) translate(4 150.27)">
+<title>proc~~splcw~~CallsGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-150.27 406.54,-150.27 406.54,4 -4,4"/>
+<!-- proc~splcw -->
+<g id="proc~~splcw~~CallsGraph_node1" class="node">
+<title>proc~splcw</title>
+<polygon fill="none" stroke="black" points="113.52,-86.27 0,-86.27 0,-62 113.52,-62 113.52,-86.27"/>
+<text xml:space="preserve" text-anchor="middle" x="56.76" y="-70.54" font-family="Helvetica,sans-Serif" font-size="10.50">splpak_type%splcw</text>
+</g>
+<!-- proc~bascmp -->
+<g id="proc~~splcw~~CallsGraph_node2" class="node">
+<title>proc~bascmp</title>
+<g id="a_proc~~splcw~~CallsGraph_node2"><a xlink:href="../proc/bascmp.html" xlink:title="splpak_type%bascmp">
+<polygon fill="#d9534f" stroke="#d9534f" points="294.16,-146.27 167.89,-146.27 167.89,-122 294.16,-122 294.16,-146.27"/>
+<text xml:space="preserve" text-anchor="middle" x="231.03" y="-130.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">splpak_type%bascmp</text>
+</a>
+</g>
+</g>
+<!-- proc~splcw&#45;&gt;proc~bascmp -->
+<g id="proc~~splcw~~CallsGraph_edge1" class="edge">
+<title>proc~splcw&#45;&gt;proc~bascmp</title>
+<path fill="none" stroke="#000000" d="M90.77,-86.75C108.18,-93.31 129.94,-101.35 149.52,-108.14 159,-111.42 169.15,-114.8 178.94,-118"/>
+<polygon fill="#000000" stroke="#000000" points="177.75,-121.29 188.35,-121.04 179.91,-114.63 177.75,-121.29"/>
+</g>
+<!-- proc~cfaerr -->
+<g id="proc~~splcw~~CallsGraph_node3" class="node">
+<title>proc~cfaerr</title>
+<g id="a_proc~~splcw~~CallsGraph_node3"><a xlink:href="../proc/cfaerr.html" xlink:title="cfaerr">
+<polygon fill="#d9534f" stroke="#d9534f" points="402.54,-65.27 348.54,-65.27 348.54,-41 402.54,-41 402.54,-65.27"/>
+<text xml:space="preserve" text-anchor="middle" x="375.54" y="-49.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">cfaerr</text>
+</a>
+</g>
+</g>
+<!-- proc~splcw&#45;&gt;proc~cfaerr -->
+<g id="proc~~splcw~~CallsGraph_edge2" class="edge">
+<title>proc~splcw&#45;&gt;proc~cfaerr</title>
+<path fill="none" stroke="#000000" d="M113.89,-79.91C165.82,-83.95 244.97,-86.77 312.54,-75.14 320.82,-73.71 329.46,-71.29 337.57,-68.56"/>
+<polygon fill="#000000" stroke="#000000" points="338.58,-71.91 346.8,-65.22 336.2,-65.33 338.58,-71.91"/>
+</g>
+<!-- proc~destroy_splpak -->
+<g id="proc~~splcw~~CallsGraph_node4" class="node">
+<title>proc~destroy_splpak</title>
+<g id="a_proc~~splcw~~CallsGraph_node4"><a xlink:href="../proc/destroy_splpak.html" xlink:title="splpak_type%destroy_splpak">
+<polygon fill="#d9534f" stroke="#d9534f" points="312.54,-66.27 149.52,-66.27 149.52,-42 312.54,-42 312.54,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="231.03" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">splpak_type%destroy_splpak</text>
+</a>
+</g>
+</g>
+<!-- proc~splcw&#45;&gt;proc~destroy_splpak -->
+<g id="proc~~splcw~~CallsGraph_edge3" class="edge">
+<title>proc~splcw&#45;&gt;proc~destroy_splpak</title>
+<path fill="none" stroke="#000000" d="M113.69,-67.64C121.46,-66.74 129.6,-65.79 137.82,-64.84"/>
+<polygon fill="#000000" stroke="#000000" points="138.01,-68.34 147.54,-63.71 137.2,-61.39 138.01,-68.34"/>
+</g>
+<!-- proc~suprls -->
+<g id="proc~~splcw~~CallsGraph_node5" class="node">
+<title>proc~suprls</title>
+<g id="a_proc~~splcw~~CallsGraph_node5"><a xlink:href="../proc/suprls.html" xlink:title="splpak_type%suprls">
+<polygon fill="#d9534f" stroke="#d9534f" points="288.91,-24.27 173.14,-24.27 173.14,0 288.91,0 288.91,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="231.03" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">splpak_type%suprls</text>
+</a>
+</g>
+</g>
+<!-- proc~splcw&#45;&gt;proc~suprls -->
+<g id="proc~~splcw~~CallsGraph_edge4" class="edge">
+<title>proc~splcw&#45;&gt;proc~suprls</title>
+<path fill="none" stroke="#000000" d="M82.62,-61.68C100.83,-52.9 126.31,-41.29 149.52,-33.13 154.84,-31.27 160.4,-29.48 166.01,-27.8"/>
+<polygon fill="#000000" stroke="#000000" points="166.72,-31.24 175.36,-25.1 164.79,-24.51 166.72,-31.24"/>
+</g>
+<!-- proc~suprls&#45;&gt;proc~cfaerr -->
+<g id="proc~~splcw~~CallsGraph_edge5" class="edge">
+<title>proc~suprls&#45;&gt;proc~cfaerr</title>
+<path fill="none" stroke="#000000" d="M281.97,-24.69C292.12,-27.37 302.69,-30.27 312.54,-33.13 320.6,-35.48 329.2,-38.15 337.35,-40.76"/>
+<polygon fill="#000000" stroke="#000000" points="336.06,-44.02 346.65,-43.77 338.22,-37.36 336.06,-44.02"/>
+</g>
+</g>
+</svg>
+</div>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#CallsGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="CallsGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (0)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="641pt" height="28pt"
+ viewBox="0.00 0.00 641.00 28.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(0.873868 0.873868) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 729.52,-28.27 729.52,4 -4,4"/>
+<!-- Subroutine -->
+<g id="node1" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="69.27,-24.27 0,-24.27 0,0 69.27,0 69.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="34.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node2" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="143.89,-24.27 87.38,-24.27 87.38,0 143.89,0 143.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="115.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Interface -->
+<g id="node3" class="node">
+<title>Interface</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="221.39,-24.27 161.88,-24.27 161.88,0 221.39,0 221.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Interface</text>
+</g>
+<!-- Type Bound Procedure -->
+<g id="node4" class="node">
+<title>Type Bound Procedure</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="368.27,-24.27 239,-24.27 239,0 368.27,0 368.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="303.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Type Bound Procedure</text>
+</g>
+<!-- Unknown Procedure Type -->
+<g id="node5" class="node">
+<title>Unknown Procedure Type</title>
+<polygon fill="#777777" stroke="#777777" points="529.39,-24.27 385.88,-24.27 385.88,0 529.39,0 529.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="457.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Unknown Procedure Type</text>
+</g>
+<!-- Program -->
+<g id="node6" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="603.89,-24.27 547.38,-24.27 547.38,0 603.89,0 603.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="575.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node7" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="725.52,-24.27 621.75,-24.27 621.75,0 725.52,0 725.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="673.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a procedure to one which it calls. Dashed 
+arrows point from an interface to procedures which implement that interface.
+This could include the module procedures in a generic interface or the
+implementation in a submodule of an interface in a parent module.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+  <h3 class="card-title">Called by</h3>
+      </div>
+      <div class="card-body">
+  <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (0)
+ -->
+<!-- Title: proc~~splcw~~CalledByGraph Pages: 1 -->
+<svg id="procsplcwCalledByGraph" width="269pt" height="32pt"
+ viewBox="0.00 0.00 269.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="proc~~splcw~~CalledByGraph" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>proc~~splcw~~CalledByGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 264.79,-28.27 264.79,4 -4,4"/>
+<!-- proc~splcw -->
+<g id="proc~~splcw~~CalledByGraph_node1" class="node">
+<title>proc~splcw</title>
+<polygon fill="none" stroke="black" points="260.79,-24.27 147.27,-24.27 147.27,0 260.79,0 260.79,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="204.03" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">splpak_type%splcw</text>
+</g>
+<!-- proc~splcc -->
+<g id="proc~~splcw~~CalledByGraph_node2" class="node">
+<title>proc~splcc</title>
+<g id="a_proc~~splcw~~CalledByGraph_node2"><a xlink:href="../proc/splcc.html" xlink:title="splpak_type%splcc">
+<polygon fill="#d9534f" stroke="#d9534f" points="111.27,-24.27 0,-24.27 0,0 111.27,0 111.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="55.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">splpak_type%splcc</text>
+</a>
+</g>
+</g>
+<!-- proc~splcc&#45;&gt;proc~splcw -->
+<g id="proc~~splcw~~CalledByGraph_edge1" class="edge">
+<title>proc~splcc&#45;&gt;proc~splcw</title>
+<path fill="none" stroke="#000000" d="M111.56,-12.13C119.39,-12.13 127.52,-12.13 135.56,-12.13"/>
+<polygon fill="#000000" stroke="#000000" points="135.3,-15.64 145.3,-12.14 135.3,-8.64 135.3,-15.64"/>
+</g>
+</g>
+</svg>
+</div>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#CalledByGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="CalledByGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (0)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="641pt" height="28pt"
+ viewBox="0.00 0.00 641.00 28.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(0.873868 0.873868) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 729.52,-28.27 729.52,4 -4,4"/>
+<!-- Subroutine -->
+<g id="node1" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="69.27,-24.27 0,-24.27 0,0 69.27,0 69.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="34.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node2" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="143.89,-24.27 87.38,-24.27 87.38,0 143.89,0 143.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="115.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Interface -->
+<g id="node3" class="node">
+<title>Interface</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="221.39,-24.27 161.88,-24.27 161.88,0 221.39,0 221.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Interface</text>
+</g>
+<!-- Type Bound Procedure -->
+<g id="node4" class="node">
+<title>Type Bound Procedure</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="368.27,-24.27 239,-24.27 239,0 368.27,0 368.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="303.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Type Bound Procedure</text>
+</g>
+<!-- Unknown Procedure Type -->
+<g id="node5" class="node">
+<title>Unknown Procedure Type</title>
+<polygon fill="#777777" stroke="#777777" points="529.39,-24.27 385.88,-24.27 385.88,0 529.39,0 529.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="457.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Unknown Procedure Type</text>
+</g>
+<!-- Program -->
+<g id="node6" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="603.89,-24.27 547.38,-24.27 547.38,0 603.89,0 603.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="575.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node7" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="725.52,-24.27 621.75,-24.27 621.75,0 725.52,0 725.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="673.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a procedure to one which it calls. Dashed 
+arrows point from an interface to procedures which implement that interface.
+This could include the module procedures in a generic interface or the
+implementation in a submodule of an interface in a parent module.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <br>
+
+
+    
+    
+
+    
+    
+
+
+
+    
+    <section>
+    <h2><span class="anchor" id="src"></span>Source Code</h2>
+    <div class="hl codehilite"><pre><span></span><span class="k">subroutine </span><span class="n">splcw</span><span class="p">(</span><span class="n">me</span><span class="p">,</span><span class="n">ndim</span><span class="p">,</span><span class="n">xdata</span><span class="p">,</span><span class="n">l1xdat</span><span class="p">,</span><span class="n">ydata</span><span class="p">,</span><span class="n">wdata</span><span class="p">,</span><span class="n">ndata</span><span class="p">,</span><span class="n">xmin</span><span class="p">,</span><span class="n">xmax</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span>
+<span class="w">                 </span><span class="n">nodes</span><span class="p">,</span><span class="n">xtrap</span><span class="p">,</span><span class="n">coef</span><span class="p">,</span><span class="n">ncf</span><span class="p">,</span><span class="n">work</span><span class="p">,</span><span class="n">nwrk</span><span class="p">,</span><span class="n">ierror</span><span class="p">)</span>
+
+<span class="w">    </span><span class="k">class</span><span class="p">(</span><span class="n">splpak_type</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">inout</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">me</span>
+<span class="w">    </span><span class="kt">integer</span><span class="p">,</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">ndim</span><span class="w"> </span><span class="c">!! The dimensionality of the problem.  The</span>
+<span class="w">                               </span><span class="c">!! spline is a function of `NDIM` variables or</span>
+<span class="w">                               </span><span class="c">!! coordinates and thus a point in the</span>
+<span class="w">                               </span><span class="c">!! independent variable space is an `NDIM` vector.</span>
+<span class="w">                               </span><span class="c">!! `NDIM` must be `&gt;= 1`.</span>
+<span class="w">    </span><span class="kt">integer</span><span class="p">,</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">l1xdat</span><span class="w"> </span><span class="c">!! The length of the 1st dimension of `XDATA` in</span>
+<span class="w">                                 </span><span class="c">!! the calling program.  `L1XDAT` must be `&gt;= NDIM`.</span>
+<span class="w">                                 </span><span class="c">!!</span>
+<span class="w">                                 </span><span class="c">!!#### Note:</span>
+<span class="w">                                 </span><span class="c">!! For 1-dimensional problems `L1XDAT` is usually 1.</span>
+<span class="w">    </span><span class="kt">integer</span><span class="p">,</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">ncf</span><span class="w"> </span><span class="c">!! The length of the array `COEF` in the calling</span>
+<span class="w">                              </span><span class="c">!! program.  If `NCF` is `&lt; NODES(1)*...*NODES(NDIM)`,</span>
+<span class="w">                              </span><span class="c">!! a fatal error is diagnosed.</span>
+<span class="w">    </span><span class="kt">integer</span><span class="p">,</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">nwrk</span><span class="w"> </span><span class="c">!! The length of the array `WORK` in the calling</span>
+<span class="w">                               </span><span class="c">!! program.  If</span>
+<span class="w">                               </span><span class="c">!! `NCOL = NODES(1)*...*NODES(NDIM)` is the total</span>
+<span class="w">                               </span><span class="c">!! number of nodes, then `NWRK` must be at least</span>
+<span class="w">                               </span><span class="c">!! `NCOL*(NCOL+5)/2 + 1`, plus an additional `NCOL`</span>
+<span class="w">                               </span><span class="c">!! if `XTRAP` is nonzero.  `NCOL*(NCOL+1)` is</span>
+<span class="w">                               </span><span class="c">!! sufficient when `NCOL &gt;= 6`.  A larger `NWRK`</span>
+<span class="w">                               </span><span class="c">!! (up to `(NCOL+1)*(number of rows)`) is faster.</span>
+<span class="w">    </span><span class="kt">integer</span><span class="p">,</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">ndata</span><span class="w"> </span><span class="c">!! The number of data points mentioned in the</span>
+<span class="w">                                </span><span class="c">!! above arguments.</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">xdata</span><span class="p">(</span><span class="n">l1xdat</span><span class="p">,</span><span class="n">ndata</span><span class="p">)</span><span class="w"> </span><span class="c">!! A collection of locations for the data</span>
+<span class="w">                                               </span><span class="c">!! values, i.e., points from the independent</span>
+<span class="w">                                               </span><span class="c">!! variable space.  This collection is a</span>
+<span class="w">                                               </span><span class="c">!! 2-dimensional array whose 1st dimension</span>
+<span class="w">                                               </span><span class="c">!! indexes the `NDIM` coordinates of a given point</span>
+<span class="w">                                               </span><span class="c">!! and whose 2nd dimension labels the data</span>
+<span class="w">                                               </span><span class="c">!! point.  For example, the data point with</span>
+<span class="w">                                               </span><span class="c">!! label `IDATA` is located at the point</span>
+<span class="w">                                               </span><span class="c">!! `(XDATA(1,IDATA),...,XDATA(NDIM,IDATA))` where</span>
+<span class="w">                                               </span><span class="c">!! the elements of this vector are the values of</span>
+<span class="w">                                               </span><span class="c">!! the `NDIM` coordinates.  The location, number</span>
+<span class="w">                                               </span><span class="c">!! and ordering of the data points is arbitrary.</span>
+<span class="w">                                               </span><span class="c">!! The dimension of `XDATA` is assumed to be</span>
+<span class="w">                                               </span><span class="c">!! `XDATA(L1XDAT,NDATA)`.</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">ydata</span><span class="p">(</span><span class="n">ndata</span><span class="p">)</span><span class="w"> </span><span class="c">!! A collection of data values corresponding to</span>
+<span class="w">                                        </span><span class="c">!! the points in `XDATA`.  `YDATA(IDATA)` is the</span>
+<span class="w">                                        </span><span class="c">!! data value associated with the point</span>
+<span class="w">                                        </span><span class="c">!! `(XDATA(1,IDATA),...,XDATA(NDIM,IDATA))` in the</span>
+<span class="w">                                        </span><span class="c">!! independent variable space.  The spline whose</span>
+<span class="w">                                        </span><span class="c">!! coefficients are computed by this routine</span>
+<span class="w">                                        </span><span class="c">!! approximates these data values in the least</span>
+<span class="w">                                        </span><span class="c">!! squares sense.  The dimension is assumed to be</span>
+<span class="w">                                        </span><span class="c">!! `YDATA(NDATA)`.</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">wdata</span><span class="p">(:)</span><span class="w"> </span><span class="c">!! A collection of weights.  `WDATA(IDATA)` is a</span>
+<span class="w">                                    </span><span class="c">!! weight associated with the data point</span>
+<span class="w">                                    </span><span class="c">!! labelled `IDATA`.  It should be non-negative,</span>
+<span class="w">                                    </span><span class="c">!! but may be of any magnitude.  The weights</span>
+<span class="w">                                    </span><span class="c">!! have the effect of forcing greater or lesser</span>
+<span class="w">                                    </span><span class="c">!! accuracy at a given point as follows: this</span>
+<span class="w">                                    </span><span class="c">!! routine chooses coefficients to minimize the</span>
+<span class="w">                                    </span><span class="c">!! sum over all data points of the quantity</span>
+<span class="w">                                    </span><span class="c">!!```fortran</span>
+<span class="w">                                    </span><span class="c">!!   (WDATA(IDATA)*(YDATA(IDATA) ! spline value at XDATA(IDATA)))**2.</span>
+<span class="w">                                    </span><span class="c">!!```</span>
+<span class="w">                                    </span><span class="c">!! Thus, if the reliability</span>
+<span class="w">                                    </span><span class="c">!! of a data point is known to be low, the</span>
+<span class="w">                                    </span><span class="c">!! corresponding weight may be made small</span>
+<span class="w">                                    </span><span class="c">!! (relative to the other weights) so that the</span>
+<span class="w">                                    </span><span class="c">!! sum over all data points is affected less by</span>
+<span class="w">                                    </span><span class="c">!! discrepencies at the unreliable point.  Data</span>
+<span class="w">                                    </span><span class="c">!! points with zero weight are completely</span>
+<span class="w">                                    </span><span class="c">!! ignored.</span>
+<span class="w">                                    </span><span class="c">!!</span>
+<span class="w">                                    </span><span class="c">!!#### Note:</span>
+<span class="w">                                    </span><span class="c">!! If `WDATA(1)` is `&lt; 0`, the other</span>
+<span class="w">                                    </span><span class="c">!! elements of `WDATA` are not</span>
+<span class="w">                                    </span><span class="c">!! referenced, and all weights are</span>
+<span class="w">                                    </span><span class="c">!! assumed to be unity.</span>
+<span class="w">                                    </span><span class="c">!!</span>
+<span class="w">                                    </span><span class="c">!! The dimension is assumed to be `WDATA(NDATA)`</span>
+<span class="w">                                    </span><span class="c">!! unless `WDATA(1) &lt; 0.`, in which case the</span>
+<span class="w">                                    </span><span class="c">!! dimension is assumed to be 1.</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">xmin</span><span class="p">(</span><span class="n">ndim</span><span class="p">)</span><span class="w"> </span><span class="c">!! A vector describing the lower extreme corner</span>
+<span class="w">                                      </span><span class="c">!! of the node grid.  A set of evenly spaced</span>
+<span class="w">                                      </span><span class="c">!! nodes is formed along each coordinate axis</span>
+<span class="w">                                      </span><span class="c">!! and `XMIN(IDIM)` is the location of the first</span>
+<span class="w">                                      </span><span class="c">!! node along the `IDIM` axis.  The dimension is</span>
+<span class="w">                                      </span><span class="c">!! assumed to be `XMIN(NDIM)`.</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">xmax</span><span class="p">(</span><span class="n">ndim</span><span class="p">)</span><span class="w"> </span><span class="c">!! A vector describing the upper extreme corner</span>
+<span class="w">                                      </span><span class="c">!! of the node grid.  A set of evenly spaced</span>
+<span class="w">                                      </span><span class="c">!! nodes is formed along each coordinate axis</span>
+<span class="w">                                      </span><span class="c">!! and `XMAX(IDIM)` is the location of the last</span>
+<span class="w">                                      </span><span class="c">!! node along the `IDIM` axis.  The dimension is</span>
+<span class="w">                                      </span><span class="c">!! assumed to be `XMAX(NDIM)`.</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">xtrap</span><span class="w"> </span><span class="c">!! A parameter to control extrapolation to data</span>
+<span class="w">                                 </span><span class="c">!! sparse areas.  The region described by `XMIN`</span>
+<span class="w">                                 </span><span class="c">!! and `XMAX` is divided into rectangles, the</span>
+<span class="w">                                 </span><span class="c">!! number of which is determined by `NODES`, and</span>
+<span class="w">                                 </span><span class="c">!! any rectangle containing a disproportionately</span>
+<span class="w">                                 </span><span class="c">!! small number of data points is considered to</span>
+<span class="w">                                 </span><span class="c">!! be data sparse (rectangle is used here to</span>
+<span class="w">                                 </span><span class="c">!! mean `NDIM`-dimensional rectangle).  If `XTRAP`</span>
+<span class="w">                                 </span><span class="c">!! is nonzero the least squares problem is</span>
+<span class="w">                                 </span><span class="c">!! augmented with derivative constraints in the</span>
+<span class="w">                                 </span><span class="c">!! data sparse areas to prevent the matrix from</span>
+<span class="w">                                 </span><span class="c">!! becoming poorly conditioned.  `XTRAP` serves as</span>
+<span class="w">                                 </span><span class="c">!! a weight for these constraints, and thus may</span>
+<span class="w">                                 </span><span class="c">!! be used to control smoothness in data sparse</span>
+<span class="w">                                 </span><span class="c">!! areas.</span>
+<span class="w">                                 </span><span class="c">!!</span>
+<span class="w">                                 </span><span class="c">!!#### Choosing `XTRAP`:</span>
+<span class="w">                                 </span><span class="c">!! The best value depends on the scaling of the</span>
+<span class="w">                                 </span><span class="c">!! problem, and unity (suggested by the original</span>
+<span class="w">                                 </span><span class="c">!! documentation) can over-smooth badly. Each</span>
+<span class="w">                                 </span><span class="c">!! constraint is a 2nd derivative of the spline</span>
+<span class="w">                                 </span><span class="c">!! (a 1st derivative at the boundary), so its</span>
+<span class="w">                                 </span><span class="c">!! size scales like `1/DX**2`, and it is weighted</span>
+<span class="w">                                 </span><span class="c">!! by `XTRAP` times the shortfall of data weight</span>
+<span class="w">                                 </span><span class="c">!! in that rectangle (expected minus actual), while</span>
+<span class="w">                                 </span><span class="c">!! the data equations have weight `WDATA` (or 1).</span>
+<span class="w">                                 </span><span class="c">!! So the constraints become stronger with more</span>
+<span class="w">                                 </span><span class="c">!! nodes, more data, and more curvature in the</span>
+<span class="w">                                 </span><span class="c">!! function, and can dominate the data equations</span>
+<span class="w">                                 </span><span class="c">!! even where the data is dense (with scattered data,</span>
+<span class="w">                                 </span><span class="c">!! random fluctuations flag many interior rectangles</span>
+<span class="w">                                 </span><span class="c">!! as data sparse). For example, fitting 2000 scattered</span>
+<span class="w">                                 </span><span class="c">!! points in a unit disk with 20x20 nodes, `XTRAP=1`</span>
+<span class="w">                                 </span><span class="c">!! gave errors of about 0.5 at the data points</span>
+<span class="w">                                 </span><span class="c">!! (function values of order 1), while `XTRAP=1e-4`</span>
+<span class="w">                                 </span><span class="c">!! gave about 1e-3 (see the `scattered_2d` example).</span>
+<span class="w">                                 </span><span class="c">!!</span>
+<span class="w">                                 </span><span class="c">!! Suggestions:</span>
+<span class="w">                                 </span><span class="c">!!</span>
+<span class="w">                                 </span><span class="c">!! * Start with a small value (e.g., `1e-3` to `1e-6`)</span>
+<span class="w">                                 </span><span class="c">!!   and compare the fit to the data (e.g., the maximum</span>
+<span class="w">                                 </span><span class="c">!!   or RMS residual at the data points) for a few values.</span>
+<span class="w">                                 </span><span class="c">!!   Use the largest value that does not noticeably</span>
+<span class="w">                                 </span><span class="c">!!   increase the residual.</span>
+<span class="w">                                 </span><span class="c">!! * Increase it if the spline oscillates or grows</span>
+<span class="w">                                 </span><span class="c">!!   unreasonably in regions without data.</span>
+<span class="w">                                 </span><span class="c">!! * Reconsider the value if `NODES`, the number of</span>
+<span class="w">                                 </span><span class="c">!!   data points, or the scaling of `XDATA`/`YDATA`</span>
+<span class="w">                                 </span><span class="c">!!   change significantly.</span>
+<span class="w">                                 </span><span class="c">!! * Data on a regular grid can also be flagged as</span>
+<span class="w">                                 </span><span class="c">!!   sparse, since the number of data points assigned</span>
+<span class="w">                                 </span><span class="c">!!   to each node can alias with the node spacing.</span>
+<span class="w">                                 </span><span class="c">!!   If the data covers the whole node grid, `XTRAP=0`</span>
+<span class="w">                                 </span><span class="c">!!   may be the best choice.</span>
+<span class="w">                                 </span><span class="c">!!</span>
+<span class="w">                                 </span><span class="c">!!#### Note:</span>
+<span class="w">                                 </span><span class="c">!! If `XTRAP` is zero, substantial</span>
+<span class="w">                                 </span><span class="c">!! portions of the routine will be</span>
+<span class="w">                                 </span><span class="c">!! skipped, but a singular matrix</span>
+<span class="w">                                 </span><span class="c">!! can result if large portions of</span>
+<span class="w">                                 </span><span class="c">!! the region are without data (for example,</span>
+<span class="w">                                 </span><span class="c">!! the corners of the node grid when the data</span>
+<span class="w">                                 </span><span class="c">!! fills a circular region). Only an exactly</span>
+<span class="w">                                 </span><span class="c">!! singular matrix is detected (`IERROR=107`); a</span>
+<span class="w">                                 </span><span class="c">!! nearly singular one can return meaningless</span>
+<span class="w">                                 </span><span class="c">!! coefficients with `IERROR=0`. Use a small</span>
+<span class="w">                                 </span><span class="c">!! nonzero `XTRAP` whenever the data does not</span>
+<span class="w">                                 </span><span class="c">!! cover the whole node grid, and check the fit.</span>
+<span class="w">    </span><span class="kt">integer</span><span class="p">,</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">nodes</span><span class="p">(</span><span class="n">ndim</span><span class="p">)</span><span class="w"> </span><span class="c">!! A vector of integers describing the number of</span>
+<span class="w">                                      </span><span class="c">!! nodes along each axis.  `NODES(IDIM)` is the</span>
+<span class="w">                                      </span><span class="c">!! number of nodes (counting endpoints) along</span>
+<span class="w">                                      </span><span class="c">!! the `IDIM` axis and determines the flexibility</span>
+<span class="w">                                      </span><span class="c">!! of the spline in that coordinate direction.</span>
+<span class="w">                                      </span><span class="c">!! `NODES(IDIM)` must be `&gt;= 4`, but may be as</span>
+<span class="w">                                      </span><span class="c">!! large as the arrays `COEF` and `WORK` allow.</span>
+<span class="w">                                      </span><span class="c">!! The dimension is assumed to be `NODES(NDIM)`.</span>
+<span class="w">                                      </span><span class="c">!!</span>
+<span class="w">                                      </span><span class="c">!!#### Note:</span>
+<span class="w">                                      </span><span class="c">!! The node grid is completely defined by</span>
+<span class="w">                                      </span><span class="c">!! the arguments `XMIN`, `XMAX` and `NODES`.</span>
+<span class="w">                                      </span><span class="c">!! The spacing of this grid in the `IDIM`</span>
+<span class="w">                                      </span><span class="c">!! coordinate direction is:</span>
+<span class="w">                                      </span><span class="c">!!```fortran</span>
+<span class="w">                                      </span><span class="c">!!   DX(IDIM) = (XMAX(IDIM)-XMIN(IDIM)) / (NODES(IDIM)-1).</span>
+<span class="w">                                      </span><span class="c">!!```</span>
+<span class="w">                                      </span><span class="c">!! A node in this grid may be indexed by</span>
+<span class="w">                                      </span><span class="c">!! an `NDIM` vector of integers</span>
+<span class="w">                                      </span><span class="c">!! `(IN(1),...,IN(NDIM))` where</span>
+<span class="w">                                      </span><span class="c">!! `1 &lt;= IN(IDIM) &lt;= NODES(IDIM)`.</span>
+<span class="w">                                      </span><span class="c">!! The location of such a node may be</span>
+<span class="w">                                      </span><span class="c">!! represented by an `NDIM` vector</span>
+<span class="w">                                      </span><span class="c">!! `(X(1),...,X(NDIM))` where</span>
+<span class="w">                                      </span><span class="c">!! `X(IDIM) = XMIN(IDIM) + (IN(IDIM)-1) * DX(IDIM)`.</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">work</span><span class="p">(</span><span class="n">nwrk</span><span class="p">)</span><span class="w"> </span><span class="c">!! A workspace array for solving the least</span>
+<span class="w">                           </span><span class="c">!! squares matrix generated by this routine.</span>
+<span class="w">                           </span><span class="c">!! Its required size is a function of the total</span>
+<span class="w">                           </span><span class="c">!! number of nodes in the node grid.  This</span>
+<span class="w">                           </span><span class="c">!! total, `NCOL = NODES(1)*...*NODES(NDIM)`, is</span>
+<span class="w">                           </span><span class="c">!! also the number of columns in the least</span>
+<span class="w">                           </span><span class="c">!! squares matrix.  See `NWRK` for the required</span>
+<span class="w">                           </span><span class="c">!! length of the array `WORK`.</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">out</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">coef</span><span class="p">(</span><span class="n">ncf</span><span class="p">)</span><span class="w"> </span><span class="c">!! The array of coefficients computed by this</span>
+<span class="w">                                      </span><span class="c">!! routine.  Each coefficient corresponds to a</span>
+<span class="w">                                      </span><span class="c">!! particular basis function which in turn</span>
+<span class="w">                                      </span><span class="c">!! corresponds to a node in the node grid.  This</span>
+<span class="w">                                      </span><span class="c">!! correspondence between the node grid and the</span>
+<span class="w">                                      </span><span class="c">!! array `COEF` is as if `COEF` were an</span>
+<span class="w">                                      </span><span class="c">!! `NDIM`-dimensional Fortran array with</span>
+<span class="w">                                      </span><span class="c">!! dimensions `NODES(1),...,NODES(NDIM)`, i.e., to</span>
+<span class="w">                                      </span><span class="c">!! store the array linearly, the leftmost</span>
+<span class="w">                                      </span><span class="c">!! indices are incremented most frequently.</span>
+<span class="w">                                      </span><span class="c">!! Hence the length of the `COEF` array must equal</span>
+<span class="w">                                      </span><span class="c">!! or exceed the total number of nodes, which is</span>
+<span class="w">                                      </span><span class="c">!! `NODES(1)*...*NODES(NDIM)`.  The computed array</span>
+<span class="w">                                      </span><span class="c">!! `COEF` may be used with function [[SPLFE]]</span>
+<span class="w">                                      </span><span class="c">!! (or [[SPLDE]]) to evaluate the spline (or its</span>
+<span class="w">                                      </span><span class="c">!! derivatives) at an arbitrary point in `NDIM`</span>
+<span class="w">                                      </span><span class="c">!! space.  The dimension is assumed to be `COEF(NCF)`.</span>
+<span class="w">    </span><span class="kt">integer</span><span class="p">,</span><span class="k">intent</span><span class="p">(</span><span class="n">out</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">ierror</span><span class="w"> </span><span class="c">!! An error flag with the following meanings:</span>
+<span class="w">                                  </span><span class="c">!!</span>
+<span class="w">                                  </span><span class="c">!! * `  0`  No error.</span>
+<span class="w">                                  </span><span class="c">!! * `101`  `NDIM` is &lt; 1.</span>
+<span class="w">                                  </span><span class="c">!! * `102`  `NODES(IDIM)` is &lt; 4 for some `IDIM`.</span>
+<span class="w">                                  </span><span class="c">!! * `103`  `XMIN(IDIM) = XMAX(IDIM)` for some `IDIM`.</span>
+<span class="w">                                  </span><span class="c">!! * `104`  `NCF` (size of `COEF`) is `&lt; NODES(1)*...*NODES(NDIM)`.</span>
+<span class="w">                                  </span><span class="c">!! * `105`  `NDATA` is `&lt; 1`.</span>
+<span class="w">                                  </span><span class="c">!! * `106`  `NWRK` (size of `WORK`) is too small.</span>
+<span class="w">                                  </span><span class="c">!! * `107`  [[suprls]] failure (usually insufficient</span>
+<span class="w">                                  </span><span class="c">!!   data) -- ordinarily occurs only if</span>
+<span class="w">                                  </span><span class="c">!!   `XTRAP` is zero or `WDATA` contains all</span>
+<span class="w">                                  </span><span class="c">!!   zeros.  Note that a nearly singular</span>
+<span class="w">                                  </span><span class="c">!!   system is not detected (see `XTRAP`).</span>
+
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(:),</span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">x</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(:),</span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="c">!! a row of the least squares matrix</span>
+<span class="w">    </span><span class="kt">integer</span><span class="p">,</span><span class="k">dimension</span><span class="p">(:),</span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">nderiv</span><span class="p">,</span><span class="n">in</span><span class="p">,</span><span class="n">inmx</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">xrng</span><span class="p">,</span><span class="n">swght</span><span class="p">,</span><span class="n">rowwt</span><span class="p">,</span><span class="n">rhs</span><span class="p">,</span><span class="n">basm</span><span class="p">,</span><span class="n">reserr</span><span class="p">,</span><span class="n">totlwt</span><span class="p">,&amp;</span>
+<span class="w">                </span><span class="n">bump</span><span class="p">,</span><span class="n">wtprrc</span><span class="p">,</span><span class="n">expect</span><span class="p">,</span><span class="n">dcwght</span>
+<span class="w">    </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">ncol</span><span class="p">,</span><span class="nb">idim</span><span class="p">,</span><span class="n">nod</span><span class="p">,</span><span class="n">nwrk1</span><span class="p">,</span><span class="n">mdata</span><span class="p">,</span><span class="n">nwlft</span><span class="p">,</span><span class="n">irow</span><span class="p">,</span><span class="n">idata</span><span class="p">,&amp;</span>
+<span class="w">               </span><span class="n">icol</span><span class="p">,</span><span class="n">it</span><span class="p">,</span><span class="n">lserr</span><span class="p">,</span><span class="n">iin</span><span class="p">,</span><span class="n">nrect</span><span class="p">,</span><span class="n">idimc</span><span class="p">,</span><span class="n">idm</span><span class="p">,</span><span class="n">jdm</span><span class="p">,</span><span class="n">inidim</span>
+<span class="w">    </span><span class="kt">logical</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">boundary</span>
+
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">spcrit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.75_wp</span>
+<span class="w">        </span><span class="c">!! SPCRIT is used to determine data sparseness as follows -</span>
+<span class="w">        </span><span class="c">!! the weights assigned to all data points are totaled into the</span>
+<span class="w">        </span><span class="c">!! variable TOTLWT. (If no weights are entered, it is set to</span>
+<span class="w">        </span><span class="c">!! NDATA.)  Each node of the node network is assigned a</span>
+<span class="w">        </span><span class="c">!! rectangle (in which it is contained) and the weights of all</span>
+<span class="w">        </span><span class="c">!! data points which fall in that rectangle are totaled.  If that</span>
+<span class="w">        </span><span class="c">!! total is less than SPCRIT*EXPECT (EXPECT is defined below),</span>
+<span class="w">        </span><span class="c">!! then the node is ascertained to be in a data sparse location.</span>
+<span class="w">        </span><span class="c">!! EXPECT is that fraction of TOTLWT that would be expected by</span>
+<span class="w">        </span><span class="c">!! comparing the area of the rectangle with the total area under</span>
+<span class="w">        </span><span class="c">!! consideration.</span>
+
+<span class="w">    </span><span class="c">! size the arrays:</span>
+<span class="w">    </span><span class="k">call </span><span class="n">me</span><span class="p">%</span><span class="n">destroy</span><span class="p">(</span><span class="n">ndim</span><span class="p">)</span>
+<span class="w">    </span><span class="k">allocate</span><span class="p">(</span><span class="n">x</span><span class="p">(</span><span class="n">ndim</span><span class="p">))</span>
+<span class="w">    </span><span class="k">allocate</span><span class="p">(</span><span class="n">nderiv</span><span class="p">(</span><span class="n">ndim</span><span class="p">))</span>
+<span class="w">    </span><span class="k">allocate</span><span class="p">(</span><span class="n">in</span><span class="p">(</span><span class="n">ndim</span><span class="p">))</span>
+<span class="w">    </span><span class="k">allocate</span><span class="p">(</span><span class="n">inmx</span><span class="p">(</span><span class="n">ndim</span><span class="p">))</span>
+
+<span class="w">    </span><span class="n">ierror</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">    </span><span class="n">me</span><span class="p">%</span><span class="n">mdim</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ndim</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">mdim</span><span class="o">&lt;</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">        </span><span class="n">ierror</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">101</span>
+<span class="w">        </span><span class="k">call </span><span class="n">cfaerr</span><span class="p">(</span><span class="n">ierror</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span>
+<span class="w">            </span><span class="s1">' splcc or splcw - NDIM is less than 1'</span><span class="p">)</span>
+<span class="w">        </span><span class="k">return</span>
+<span class="k">    end if</span>
+
+<span class="k">    </span><span class="n">ncol</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">    </span><span class="k">do </span><span class="nb">idim</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="n">me</span><span class="p">%</span><span class="n">mdim</span>
+<span class="w">        </span><span class="n">nod</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">nodes</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">nod</span><span class="o">&lt;</span><span class="mi">4</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">            </span><span class="n">ierror</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">102</span>
+<span class="w">            </span><span class="k">call </span><span class="n">cfaerr</span><span class="p">(</span><span class="n">ierror</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span>
+<span class="w">                </span><span class="s1">' splcc or splcw - NODES(IDIM) is less than 4 for some IDIM'</span><span class="p">)</span>
+<span class="w">            </span><span class="k">return</span>
+<span class="k">        end if</span>
+
+<span class="w">        </span><span class="c">!  Number of columns in least squares matrix = number of coefficients =</span>
+<span class="w">        </span><span class="c">!  product of nodes over all dimensions.</span>
+<span class="w">        </span><span class="n">ncol</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ncol</span><span class="o">*</span><span class="n">nod</span>
+<span class="w">        </span><span class="n">xrng</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">xmax</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">xmin</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">xrng</span><span class="o">==</span><span class="mf">0.0_wp</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">            </span><span class="n">ierror</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">103</span>
+<span class="w">            </span><span class="k">call </span><span class="n">cfaerr</span><span class="p">(</span><span class="n">ierror</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span>
+<span class="w">                </span><span class="s1">' splcc or splcw - XMIN(IDIM) equals XMAX(IDIM) for some IDIM'</span><span class="p">)</span>
+<span class="w">            </span><span class="k">return</span>
+<span class="k">        end if</span>
+
+<span class="w">        </span><span class="c">!  DX(IDIM) is the node spacing along the IDIM coordinate.</span>
+<span class="w">        </span><span class="n">me</span><span class="p">%</span><span class="n">dx</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">xrng</span><span class="o">/</span><span class="kt">real</span><span class="p">(</span><span class="n">nod</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="n">wp</span><span class="p">)</span>
+<span class="w">        </span><span class="n">me</span><span class="p">%</span><span class="n">dxin</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.0_wp</span><span class="o">/</span><span class="n">me</span><span class="p">%</span><span class="n">dx</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span>
+<span class="w">        </span><span class="n">nderiv</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">    </span><span class="k">end do</span>
+<span class="k">    if</span><span class="w"> </span><span class="p">(</span><span class="n">ncol</span><span class="o">&gt;</span><span class="n">ncf</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">        </span><span class="n">ierror</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">104</span>
+<span class="w">        </span><span class="k">call </span><span class="n">cfaerr</span><span class="p">(</span><span class="n">ierror</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span>
+<span class="w">            </span><span class="s1">' splcc or splcw - NCF (size of COEF) is too small'</span><span class="p">)</span>
+<span class="w">        </span><span class="k">return</span>
+<span class="k">    end if</span>
+<span class="k">    allocate</span><span class="p">(</span><span class="n">row</span><span class="p">(</span><span class="n">ncol</span><span class="p">))</span>
+<span class="w">    </span><span class="n">nwrk1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">    </span><span class="n">mdata</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ndata</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">mdata</span><span class="o">&lt;</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">        </span><span class="n">ierror</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">105</span>
+<span class="w">        </span><span class="k">call </span><span class="n">cfaerr</span><span class="p">(</span><span class="n">ierror</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span>
+<span class="w">            </span><span class="s1">' splcc or splcw - Ndata Is less than 1'</span><span class="p">)</span>
+<span class="w">        </span><span class="k">return</span>
+<span class="k">    end if</span>
+
+<span class="w">    </span><span class="c">!  SWGHT is a local variable = XTRAP, and can be considered a smoothing</span>
+<span class="w">    </span><span class="c">!  weight for data sparse areas.  If SWGHT == 0, no smoothing</span>
+<span class="w">    </span><span class="c">!  computations are performed.</span>
+<span class="w">    </span><span class="n">swght</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">xtrap</span>
+
+<span class="w">    </span><span class="c">!  Set aside workspace for counting data points.</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">swght</span><span class="o">/=</span><span class="mf">0.0_wp</span><span class="p">)</span><span class="w"> </span><span class="n">nwrk1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ncol</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span>
+
+<span class="w">    </span><span class="c">!  NWLFT is the length of the remaining workspace.</span>
+<span class="w">    </span><span class="n">nwlft</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">nwrk</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">nwrk1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">nwlft</span><span class="o">&lt;</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">        </span><span class="n">ierror</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">106</span>
+<span class="w">        </span><span class="k">call </span><span class="n">cfaerr</span><span class="p">(</span><span class="n">ierror</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span>
+<span class="w">            </span><span class="s1">' splcc or splcw - NWRK (size of WORK) is too small'</span><span class="p">)</span>
+<span class="w">        </span><span class="k">return</span>
+<span class="k">    end if</span>
+<span class="k">    </span><span class="n">irow</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span>
+
+<span class="w">    </span><span class="c">!  ROWWT is used to weight rows of the least squares matrix.</span>
+<span class="w">    </span><span class="n">rowwt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.0_wp</span>
+
+<span class="w">    </span><span class="c">!  Loop through all data points, computing a row for each.</span>
+<span class="w">    </span><span class="k">do </span><span class="n">idata</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="n">mdata</span>
+
+<span class="w">        </span><span class="c">!  WDATA(1)&lt;0 means weights have not been entered.  In that case,</span>
+<span class="w">        </span><span class="c">!  ROWWT is left equal to  1. for all points.  Otherwise ROWWT is</span>
+<span class="w">        </span><span class="c">!  equal to WDATA(IDATA).</span>
+<span class="w">        </span><span class="c">!</span>
+<span class="w">        </span><span class="c">!  Every element of the row, as well as the corresponding right hand</span>
+<span class="w">        </span><span class="c">!  side, is multiplied by ROWWT.</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">wdata</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">&gt;=</span><span class="mf">0.0_wp</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">            </span><span class="n">rowwt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">wdata</span><span class="p">(</span><span class="n">idata</span><span class="p">)</span>
+<span class="w">            </span><span class="c">!  Data points with 0 weight are ignored.</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">rowwt</span><span class="o">==</span><span class="mf">0.0_wp</span><span class="p">)</span><span class="w"> </span><span class="k">cycle</span>
+<span class="k">        end if</span>
+<span class="k">        </span><span class="n">irow</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">irow</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span>
+
+<span class="w">        </span><span class="c">!  One row of the least squares matrix corresponds to each data</span>
+<span class="w">        </span><span class="c">!  point.  The right hand for that row will correspond to the</span>
+<span class="w">        </span><span class="c">!  function value YDATA at that point.</span>
+<span class="w">        </span><span class="n">rhs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rowwt</span><span class="o">*</span><span class="n">ydata</span><span class="p">(</span><span class="n">idata</span><span class="p">)</span>
+<span class="w">        </span><span class="k">do </span><span class="nb">idim</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="n">me</span><span class="p">%</span><span class="n">mdim</span>
+<span class="w">            </span><span class="n">x</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">xdata</span><span class="p">(</span><span class="nb">idim</span><span class="p">,</span><span class="n">idata</span><span class="p">)</span>
+<span class="w">        </span><span class="k">end do</span>
+
+<span class="w">        </span><span class="c">!  The ROW array serves as a row of least squares matrix.</span>
+<span class="w">        </span><span class="c">!  Its value is zero except for columns corresponding to functions</span>
+<span class="w">        </span><span class="c">!  which are nonzero at X.</span>
+<span class="w">        </span><span class="k">do </span><span class="n">icol</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="n">ncol</span>
+<span class="w">            </span><span class="n">row</span><span class="p">(</span><span class="n">icol</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0_wp</span>
+<span class="w">        </span><span class="k">end do</span>
+
+<span class="w">        </span><span class="c">!  Compute the indices of basis functions which are nonzero at X.</span>
+<span class="w">        </span><span class="c">!  IBMN is in the range 0 to nodes-2 and IBMX is in range 1</span>
+<span class="w">        </span><span class="c">!  to NODES-1.</span>
+<span class="w">        </span><span class="k">do </span><span class="nb">idim</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="n">me</span><span class="p">%</span><span class="n">mdim</span>
+<span class="w">            </span><span class="n">nod</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">nodes</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span>
+<span class="w">            </span><span class="n">it</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">dxin</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span><span class="o">-</span><span class="n">xmin</span><span class="p">(</span><span class="nb">idim</span><span class="p">))</span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">ibmn</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">min</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">it</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">),</span><span class="n">nod</span><span class="o">-</span><span class="mi">2</span><span class="p">)</span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">ib</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">ibmn</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">ibmx</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">max</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">it</span><span class="o">+</span><span class="mi">2</span><span class="p">,</span><span class="n">nod</span><span class="o">-</span><span class="mi">1</span><span class="p">),</span><span class="mi">1</span><span class="p">)</span>
+<span class="w">        </span><span class="k">end do</span>
+
+<span class="k">        </span><span class="n">basis_index</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="k">do</span>
+<span class="w">            </span><span class="c">!  Begining of basis index loop - traverse all indices corresponding</span>
+<span class="w">            </span><span class="c">!  to basis functions which are nonzero at X.  The indices are in</span>
+<span class="w">            </span><span class="c">!  IB and are passed through common to BASCMP.</span>
+<span class="w">            </span><span class="k">call </span><span class="n">me</span><span class="p">%</span><span class="n">bascmp</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">nderiv</span><span class="p">,</span><span class="n">xmin</span><span class="p">,</span><span class="n">nodes</span><span class="p">,</span><span class="n">icol</span><span class="p">,</span><span class="n">basm</span><span class="p">)</span>
+
+<span class="w">            </span><span class="c">!  BASCMP computes ICOL and BASM where BASM is the value at X of</span>
+<span class="w">            </span><span class="c">!  the N-dimensional basis function corresponding to column ICOL.</span>
+<span class="w">            </span><span class="n">row</span><span class="p">(</span><span class="n">icol</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rowwt</span><span class="o">*</span><span class="n">basm</span>
+
+<span class="w">            </span><span class="c">!  Increment the basis indices.</span>
+<span class="w">            </span><span class="k">do </span><span class="nb">idim</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="n">me</span><span class="p">%</span><span class="n">mdim</span>
+<span class="w">                </span><span class="n">me</span><span class="p">%</span><span class="n">ib</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">ib</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">                </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">ib</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span><span class="o">&lt;=</span><span class="n">me</span><span class="p">%</span><span class="n">ibmx</span><span class="p">(</span><span class="nb">idim</span><span class="p">))</span><span class="w"> </span><span class="k">cycle </span><span class="n">basis_index</span>
+<span class="w">                </span><span class="n">me</span><span class="p">%</span><span class="n">ib</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">ibmn</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span>
+<span class="w">            </span><span class="k">end do</span>
+<span class="k">            exit </span><span class="n">basis_index</span><span class="w"> </span><span class="c">!  End of basis index loop.</span>
+<span class="w">        </span><span class="k">end do </span><span class="n">basis_index</span>
+
+<span class="w">        </span><span class="c">!  Send a row of the least squares matrix to the reduction routine.</span>
+<span class="w">        </span><span class="k">call </span><span class="n">me</span><span class="p">%</span><span class="n">suprls</span><span class="p">(</span><span class="n">irow</span><span class="p">,</span><span class="n">row</span><span class="p">,</span><span class="n">ncol</span><span class="p">,</span><span class="n">rhs</span><span class="p">,</span><span class="n">work</span><span class="p">(</span><span class="n">nwrk1</span><span class="p">),</span><span class="n">nwlft</span><span class="p">,</span><span class="n">coef</span><span class="p">,</span><span class="n">reserr</span><span class="p">,</span><span class="n">lserr</span><span class="p">)</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">lserr</span><span class="o">/=</span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">            </span><span class="n">ierror</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">107</span>
+<span class="w">            </span><span class="k">call </span><span class="n">cfaerr</span><span class="p">(</span><span class="n">ierror</span><span class="p">,</span><span class="w"> </span><span class="s1">' splcc or splcw - suprls failure '</span><span class="o">//</span><span class="p">&amp;</span>
+<span class="w">                                </span><span class="s1">'(this usually indicates insufficient input data)'</span><span class="p">)</span>
+<span class="w">            </span><span class="k">return</span>
+<span class="k">        end if</span>
+<span class="k">    end do</span>
+
+<span class="w">    </span><span class="c">!  Row computations for all data points are now complete.</span>
+<span class="w">    </span><span class="c">!</span>
+<span class="w">    </span><span class="c">!  If SWGHT==0, the least squares matrix is complete and no</span>
+<span class="w">    </span><span class="c">!  smoothing rows are computed.</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">swght</span><span class="o">/=</span><span class="mf">0.0_wp</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+
+<span class="w">        </span><span class="c">!  Initialize smoothing computations for data sparse areas.</span>
+<span class="w">        </span><span class="c">!  Derivative constraints will always have zero right hand side.</span>
+<span class="w">        </span><span class="n">rhs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0_wp</span>
+<span class="w">        </span><span class="n">nrect</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span>
+
+<span class="w">        </span><span class="c">!  Initialize the node indices and compute number of rectangles</span>
+<span class="w">        </span><span class="c">!  formed by the node network.</span>
+<span class="w">        </span><span class="k">do </span><span class="nb">idim</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="n">me</span><span class="p">%</span><span class="n">mdim</span>
+<span class="w">            </span><span class="n">in</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">            </span><span class="n">inmx</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">nodes</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">            </span><span class="n">nrect</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">nrect</span><span class="o">*</span><span class="n">inmx</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span>
+<span class="w">        </span><span class="k">end do</span>
+
+<span class="w">        </span><span class="c">!  Every node is assigned an element of the workspace (set aside</span>
+<span class="w">        </span><span class="c">!  previously) in which data points are counted.</span>
+<span class="w">        </span><span class="k">do </span><span class="n">iin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="n">ncol</span>
+<span class="w">            </span><span class="n">work</span><span class="p">(</span><span class="n">iin</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0_wp</span>
+<span class="w">        </span><span class="k">end do</span>
+
+<span class="w">        </span><span class="c">!  Assign each data point to a node, total the assignments for</span>
+<span class="w">        </span><span class="c">!  each node, and save in the workspace.</span>
+<span class="w">        </span><span class="n">totlwt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0_wp</span>
+<span class="w">        </span><span class="n">count_data</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="k">do </span><span class="n">idata</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="n">mdata</span>
+
+<span class="w">            </span><span class="c">! BUMP is the weight associated with the data point.</span>
+<span class="w">            </span><span class="n">bump</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.0_wp</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">wdata</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">&gt;=</span><span class="mf">0.0_wp</span><span class="p">)</span><span class="w"> </span><span class="n">bump</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">wdata</span><span class="p">(</span><span class="n">idata</span><span class="p">)</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">bump</span><span class="o">==</span><span class="mf">0.0_wp</span><span class="p">)</span><span class="w"> </span><span class="k">cycle </span><span class="n">count_data</span>
+
+<span class="w">            </span><span class="c">! Find the nearest node.</span>
+<span class="w">            </span><span class="n">iin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">            </span><span class="k">do </span><span class="n">idimc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="n">me</span><span class="p">%</span><span class="n">mdim</span>
+<span class="w">                </span><span class="nb">idim</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">mdim</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">idimc</span>
+<span class="w">                </span><span class="n">inidim</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">int</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">dxin</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">xdata</span><span class="p">(</span><span class="nb">idim</span><span class="p">,</span><span class="n">idata</span><span class="p">)</span><span class="o">-</span><span class="n">xmin</span><span class="p">(</span><span class="nb">idim</span><span class="p">))</span><span class="o">+</span><span class="mf">0.5_wp</span><span class="p">)</span>
+<span class="w">                </span><span class="c">! Points not in range (+ or - 1/2 node spacing) are not counted.</span>
+<span class="w">                </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">inidim</span><span class="o">&lt;</span><span class="mi">0</span><span class="w"> </span><span class="p">.</span><span class="nb">or</span><span class="p">.</span><span class="w"> </span><span class="n">inidim</span><span class="o">&gt;</span><span class="n">inmx</span><span class="p">(</span><span class="nb">idim</span><span class="p">))</span><span class="w"> </span><span class="k">cycle </span><span class="n">count_data</span>
+<span class="w">                </span><span class="c">! Compute linear address of node in workspace by Horner's method.</span>
+<span class="w">                </span><span class="n">iin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">inmx</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span><span class="o">*</span><span class="n">iin</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">inidim</span>
+<span class="w">            </span><span class="k">end do</span>
+
+<span class="w">            </span><span class="c">! Bump counter for that node.</span>
+<span class="w">            </span><span class="n">work</span><span class="p">(</span><span class="n">iin</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">work</span><span class="p">(</span><span class="n">iin</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">bump</span>
+<span class="w">            </span><span class="n">totlwt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">totlwt</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">bump</span>
+<span class="w">        </span><span class="k">end do </span><span class="n">count_data</span>
+
+<span class="w">        </span><span class="c">! Compute the expected weight per rectangle.</span>
+<span class="w">        </span><span class="n">wtprrc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">totlwt</span><span class="o">/</span><span class="kt">real</span><span class="p">(</span><span class="n">nrect</span><span class="p">,</span><span class="n">wp</span><span class="p">)</span>
+
+<span class="w">        </span><span class="c">!  IN contains indices of the node (previously initialized).</span>
+<span class="w">        </span><span class="c">!  IIN will be the linear address of the node in the workspace.</span>
+<span class="w">        </span><span class="n">iin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span>
+
+<span class="w">        </span><span class="c">!  Loop through all nodes, computing derivative constraint rows</span>
+<span class="w">        </span><span class="c">!  for those in data sparse locations.</span>
+<span class="w">        </span><span class="c">!</span>
+<span class="w">        </span><span class="c">!  Begining of node index loop - traverse all node indices.</span>
+<span class="w">        </span><span class="c">!  The indices are in IN.</span>
+<span class="w">        </span><span class="n">node_index</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="k">do</span>
+<span class="k">            </span><span class="n">iin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">iin</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">            </span><span class="n">expect</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">wtprrc</span>
+
+<span class="w">            </span><span class="c">!  Rectangles at edge of network are smaller and hence less weight</span>
+<span class="w">            </span><span class="c">!  should be expected.</span>
+<span class="w">            </span><span class="k">do </span><span class="nb">idim</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="n">me</span><span class="p">%</span><span class="n">mdim</span>
+<span class="w">                </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">in</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span><span class="o">==</span><span class="mi">0</span><span class="w"> </span><span class="p">.</span><span class="nb">or</span><span class="p">.</span><span class="w"> </span><span class="n">in</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span><span class="o">==</span><span class="n">inmx</span><span class="p">(</span><span class="nb">idim</span><span class="p">))</span><span class="w"> </span><span class="n">expect</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.5_wp</span><span class="o">*</span><span class="n">expect</span>
+<span class="w">            </span><span class="k">end do</span>
+
+<span class="w">            </span><span class="c">!  The expected weight minus the actual weight serves to define</span>
+<span class="w">            </span><span class="c">!  data sparseness and is also used to weight the derivative</span>
+<span class="w">            </span><span class="c">!  constraint rows.</span>
+<span class="w">            </span><span class="c">!</span>
+<span class="w">            </span><span class="c">!  There is no constraint if not data sparse.</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">work</span><span class="p">(</span><span class="n">iin</span><span class="p">)</span><span class="o">&lt;</span><span class="n">spcrit</span><span class="o">*</span><span class="n">expect</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+
+<span class="k">                </span><span class="n">dcwght</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">expect</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">work</span><span class="p">(</span><span class="n">iin</span><span class="p">)</span>
+<span class="w">                </span><span class="k">do </span><span class="nb">idim</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="n">me</span><span class="p">%</span><span class="n">mdim</span>
+<span class="w">                    </span><span class="n">inidim</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">in</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span>
+
+<span class="w">                    </span><span class="c">!  Compute the location of the node.</span>
+<span class="w">                    </span><span class="n">x</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">xmin</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="kt">real</span><span class="p">(</span><span class="n">inidim</span><span class="p">,</span><span class="n">wp</span><span class="p">)</span><span class="o">*</span><span class="n">me</span><span class="p">%</span><span class="n">dx</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span>
+
+<span class="w">                    </span><span class="c">!  Compute the indices of the basis functions which are non-zero</span>
+<span class="w">                    </span><span class="c">!  at the node.</span>
+<span class="w">                    </span><span class="n">me</span><span class="p">%</span><span class="n">ibmn</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">inidim</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">                    </span><span class="n">me</span><span class="p">%</span><span class="n">ibmx</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">inidim</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span>
+
+<span class="w">                    </span><span class="c">!  Distinguish the boundaries.</span>
+<span class="w">                    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">inidim</span><span class="o">==</span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">ibmn</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">                    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">inidim</span><span class="o">==</span><span class="n">inmx</span><span class="p">(</span><span class="nb">idim</span><span class="p">))</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">ibmx</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">inmx</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span>
+
+<span class="w">                    </span><span class="c">!  Initialize the basis indices.</span>
+<span class="w">                    </span><span class="n">me</span><span class="p">%</span><span class="n">ib</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">ibmn</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span>
+<span class="w">                </span><span class="k">end do</span>
+
+<span class="w">                </span><span class="c">!  Multiply by the extrapolation parameter (this acts as a</span>
+<span class="w">                </span><span class="c">!  smoothing weight).</span>
+<span class="w">                </span><span class="n">dcwght</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">swght</span><span class="o">*</span><span class="n">dcwght</span>
+
+<span class="w">                </span><span class="c">!  The ROW array serves as a row of the least squares matrix.</span>
+<span class="w">                </span><span class="c">!  Its value is zero except for columns corresponding to functions</span>
+<span class="w">                </span><span class="c">!  which are non-zero at the node.</span>
+<span class="w">                </span><span class="k">do </span><span class="n">icol</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="n">ncol</span>
+<span class="w">                    </span><span class="n">row</span><span class="p">(</span><span class="n">icol</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0_wp</span>
+<span class="w">                </span><span class="k">end do</span>
+
+<span class="w">                </span><span class="c">!  The 2nd derivative of a function of MDIM variables may be thought</span>
+<span class="w">                </span><span class="c">!  of as a symmetric MDIM x MDIM matrix of 2nd order partial</span>
+<span class="w">                </span><span class="c">!  derivatives.  Traverse the upper triangle of this matrix and,</span>
+<span class="w">                </span><span class="c">!  for each element, compute a row of the least squares matrix.</span>
+
+<span class="w">                </span><span class="k">do </span><span class="n">idm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="n">me</span><span class="p">%</span><span class="n">mdim</span>
+<span class="w">                    </span><span class="k">do </span><span class="n">jdm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">idm</span><span class="p">,</span><span class="n">me</span><span class="p">%</span><span class="n">mdim</span>
+<span class="w">                        </span><span class="k">do </span><span class="nb">idim</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="n">me</span><span class="p">%</span><span class="n">mdim</span>
+<span class="w">                            </span><span class="n">nderiv</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">                        </span><span class="k">end do</span>
+
+<span class="k">                        </span><span class="n">boundary</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.</span><span class="n">true</span><span class="p">.</span>
+<span class="w">                        </span><span class="c">!  Off-diagonal elements appear twice by symmetry, so the corresponding</span>
+<span class="w">                        </span><span class="c">!  row is weighted by a factor of 2.</span>
+<span class="w">                        </span><span class="n">rowwt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">2.0_wp</span><span class="o">*</span><span class="n">dcwght</span>
+<span class="w">                        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">jdm</span><span class="o">==</span><span class="n">idm</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="w">                            </span><span class="c">!  Diagonal.</span>
+<span class="w">                            </span><span class="n">rowwt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dcwght</span>
+<span class="w">                            </span><span class="n">nderiv</span><span class="p">(</span><span class="n">jdm</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span>
+<span class="w">                            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">in</span><span class="p">(</span><span class="n">idm</span><span class="p">)</span><span class="o">/=</span><span class="mi">0</span><span class="w"> </span><span class="p">.</span><span class="nb">and</span><span class="p">.</span><span class="w"> </span><span class="n">in</span><span class="p">(</span><span class="n">idm</span><span class="p">)</span><span class="o">/=</span><span class="n">inmx</span><span class="p">(</span><span class="n">idm</span><span class="p">))</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                                </span><span class="n">boundary</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.</span><span class="n">false</span><span class="p">.</span>
+<span class="w">                            </span><span class="k">end if</span>
+<span class="k">                        end if</span>
+<span class="k">                        if</span><span class="w"> </span><span class="p">(</span><span class="n">boundary</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="w">                            </span><span class="c">!  Node is at boundary.</span>
+<span class="w">                            </span><span class="c">!</span>
+<span class="w">                            </span><span class="c">!  Normal 2nd derivative constraint at boundary is not appropriate for</span>
+<span class="w">                            </span><span class="c">!  natural splines (2nd derivative 0 by definition).  Substitute</span>
+<span class="w">                            </span><span class="c">!  a 1st derivative constraint.</span>
+<span class="w">                            </span><span class="n">nderiv</span><span class="p">(</span><span class="n">idm</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">                            </span><span class="n">nderiv</span><span class="p">(</span><span class="n">jdm</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">                        </span><span class="k">end if</span>
+<span class="k">                        </span><span class="n">irow</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">irow</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span>
+
+<span class="w">                        </span><span class="n">basis</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="k">do</span>
+<span class="w">                            </span><span class="c">!  Begining of basis index loop - traverse all indices corresponding</span>
+<span class="w">                            </span><span class="c">!  to basis functions which are non-zero at X.</span>
+<span class="w">                            </span><span class="c">!  The indices are in IB and are passed through common to BASCMP.</span>
+<span class="w">                            </span><span class="k">call </span><span class="n">me</span><span class="p">%</span><span class="n">bascmp</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">nderiv</span><span class="p">,</span><span class="n">xmin</span><span class="p">,</span><span class="n">nodes</span><span class="p">,</span><span class="n">icol</span><span class="p">,</span><span class="n">basm</span><span class="p">)</span>
+
+<span class="w">                            </span><span class="c">!  BASCMP computes ICOL and BASM where BASM is the value at X of the</span>
+<span class="w">                            </span><span class="c">!  N-dimensional basis function corresponding to column ICOL.</span>
+<span class="w">                            </span><span class="n">row</span><span class="p">(</span><span class="n">icol</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rowwt</span><span class="o">*</span><span class="n">basm</span>
+
+<span class="w">                            </span><span class="c">!  Increment the basis indices.</span>
+<span class="w">                            </span><span class="k">do </span><span class="nb">idim</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="n">me</span><span class="p">%</span><span class="n">mdim</span>
+<span class="w">                                </span><span class="n">me</span><span class="p">%</span><span class="n">ib</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">ib</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">                                </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">ib</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span><span class="o">&lt;=</span><span class="n">me</span><span class="p">%</span><span class="n">ibmx</span><span class="p">(</span><span class="nb">idim</span><span class="p">))</span><span class="w"> </span><span class="k">cycle </span><span class="n">basis</span>
+<span class="w">                                </span><span class="n">me</span><span class="p">%</span><span class="n">ib</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">ibmn</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span>
+<span class="w">                            </span><span class="k">end do</span>
+
+<span class="w">                            </span><span class="c">!  End of basis index loop.</span>
+<span class="w">                            </span><span class="k">exit </span><span class="n">basis</span>
+<span class="w">                        </span><span class="k">end do </span><span class="n">basis</span>
+
+<span class="w">                        </span><span class="c">!  Send row of least squares matrix to reduction routine.</span>
+<span class="w">                        </span><span class="k">call </span><span class="n">me</span><span class="p">%</span><span class="n">suprls</span><span class="p">(</span><span class="n">irow</span><span class="p">,</span><span class="n">row</span><span class="p">,</span><span class="n">ncol</span><span class="p">,</span><span class="n">rhs</span><span class="p">,</span><span class="n">work</span><span class="p">(</span><span class="n">nwrk1</span><span class="p">),</span><span class="n">nwlft</span><span class="p">,</span><span class="n">coef</span><span class="p">,</span><span class="n">reserr</span><span class="p">,</span><span class="n">lserr</span><span class="p">)</span>
+<span class="w">                        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">lserr</span><span class="o">/=</span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                            </span><span class="n">ierror</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">107</span>
+<span class="w">                            </span><span class="k">call </span><span class="n">cfaerr</span><span class="p">(</span><span class="n">ierror</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span>
+<span class="w">                                </span><span class="s1">' splcc or splcw - suprls failure '</span><span class="o">//</span><span class="p">&amp;</span>
+<span class="w">                                </span><span class="s1">'(this usually indicates insufficient input data)'</span><span class="p">)</span>
+<span class="w">                            </span><span class="k">return</span>
+<span class="k">                        end if</span>
+<span class="k">                    end do</span>
+<span class="k">                end do</span>
+
+<span class="k">            end if</span>
+
+<span class="w">            </span><span class="c">!  Increment node indices.</span>
+<span class="w">            </span><span class="k">do </span><span class="nb">idim</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="n">me</span><span class="p">%</span><span class="n">mdim</span>
+<span class="w">                </span><span class="n">in</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">in</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">                </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">in</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span><span class="o">&lt;=</span><span class="n">inmx</span><span class="p">(</span><span class="nb">idim</span><span class="p">))</span><span class="w"> </span><span class="k">cycle </span><span class="n">node_index</span>
+<span class="w">                </span><span class="n">in</span><span class="p">(</span><span class="nb">idim</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">            </span><span class="k">end do</span>
+
+<span class="k">            exit </span><span class="n">node_index</span><span class="w"> </span><span class="c">!  End of node index loop.</span>
+
+<span class="w">        </span><span class="k">end do </span><span class="n">node_index</span>
+
+<span class="w">    </span><span class="k">end if</span>
+
+<span class="w">    </span><span class="c">!  Call for least squares solution in COEF array.</span>
+<span class="w">    </span><span class="n">irow</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">    </span><span class="k">call </span><span class="n">me</span><span class="p">%</span><span class="n">suprls</span><span class="p">(</span><span class="n">irow</span><span class="p">,</span><span class="n">row</span><span class="p">,</span><span class="n">ncol</span><span class="p">,</span><span class="n">rhs</span><span class="p">,</span><span class="n">work</span><span class="p">(</span><span class="n">nwrk1</span><span class="p">),</span><span class="n">nwlft</span><span class="p">,</span><span class="n">coef</span><span class="p">,</span><span class="n">reserr</span><span class="p">,</span><span class="n">lserr</span><span class="p">)</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">lserr</span><span class="o">/=</span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">        </span><span class="n">ierror</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">107</span>
+<span class="w">        </span><span class="k">call </span><span class="n">cfaerr</span><span class="p">(</span><span class="n">ierror</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span>
+<span class="w">            </span><span class="s1">' splcc or splcw - suprls failure '</span><span class="o">//</span><span class="p">&amp;</span>
+<span class="w">            </span><span class="s1">'(this usually indicates insufficient input data)'</span><span class="p">)</span>
+<span class="w">    </span><span class="k">end if</span>
+
+<span class="k">end subroutine </span><span class="n">splcw</span>
+</pre></div>
+
+    </section>
+    <br>
+    
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              splpak
+ was developed by Jacob Williams<br>              &copy; 2026 
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>
