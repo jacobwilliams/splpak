@@ -38,3 +38,7 @@
 # test
 /*.png
 /*.py
+
+# pixi environments
+.pixi/*
+!.pixi/config.toml

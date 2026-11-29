@@ -9,7 +9,8 @@
 
     use splpak_module, wp => splpak_wp
     use iso_fortran_env
-    use pyplot_module
+    use fplotlib, only: dp, figure, set_fontsize, plot, title, xlabel, ylabel, &
+                        grid, legend, savefig
 
     implicit none
 
@@ -31,17 +32,16 @@
     real(wp),dimension(nxdata_est) :: xdata_est, ydata_est
     real(wp),dimension(ndim)   :: x
 
-    integer :: ierror, istat
+    integer :: ierror
     integer :: i !! counter
     real(wp) :: xtrap
     real(wp) :: tru, err, errmax, f
-    type(pyplot) :: plt
     integer,dimension(:),allocatable :: iseed
     real(wp) :: r !! random number
     integer :: isize !! for `random_seed`
     character(len=10) :: nodes_str !! string version of `nodes`
     type(splpak_type) :: solver
-    integer,dimension(2),parameter :: figsize = [20,10] !! figure size for plot
+    real(dp),dimension(2),parameter :: figsize = [20.0_dp,10.0_dp] !! figure size for plot [inches]
 
     call random_seed(size=isize)
     allocate(iseed(isize)); iseed = 42
@@ -88,18 +88,18 @@
 
     write(nodes_str,'(I10)') nodes(1); nodes_str = adjustl(nodes_str)
 
-    call plt%initialize(grid=.true.,xlabel='x',ylabel='y',&
-                        figsize=figsize,font_size=20,axes_labelsize=20,&
-                        xtick_labelsize=20, ytick_labelsize=20,&
-                        legend_fontsize=20,&
-                        title='splpak_test',legend=.true.)
-    call plt%add_plot(xdata(1,:),ydata,&
-                        label='Original points',&
-                        linestyle='ko',markersize=5,linewidth=2,istat=istat)
-    call plt%add_plot(xdata_est,ydata_est,&
-                        label='Least squares bspline with '//trim(nodes_str)//' nodes',&
-                        linestyle='r-',markersize=2,linewidth=2,istat=istat)
-    call plt%savefig(pyfile='splpak_test.py', figfile='splpak_test.png',istat=istat)
+    call figure(figsize=figsize)
+    call set_fontsize(size=20.0_dp, title=20.0_dp, labels=20.0_dp, ticks=20.0_dp, legend=20.0_dp)
+    call plot(real(xdata(1,:),dp), real(ydata,dp), 'ko', &
+              label='Original points', markersize=5.0_dp, lw=2.0_dp)
+    call plot(real(xdata_est,dp), real(ydata_est,dp), 'r-', &
+              label='Least squares bspline with '//trim(nodes_str)//' nodes', lw=2.0_dp)
+    call title('splpak_test')
+    call xlabel('x')
+    call ylabel('y')
+    call grid(.true.)
+    call legend()
+    call savefig('splpak_test.png')
 
     contains
 

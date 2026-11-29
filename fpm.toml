@@ -7,12 +7,13 @@ description = "Modernized SPLPAK library for multidimensional least-squares cubi
 homepage = "https://github.com/jacobwilliams/splpak"
 
 [build]
-auto-executables = false
-auto-examples = false
+auto-executables = true
+auto-examples = true
 auto-tests = true
 
 [dev-dependencies]
-pyplot-fortran = { git = "https://github.com/jacobwilliams/pyplot-fortran", tag = "3.3.0" }
+# pyplot-fortran = { git = "https://github.com/jacobwilliams/pyplot-fortran", tag = "3.3.0" }
+fplotlib = { git = "https://github.com/fortran-lang/fplotlib" }
 
 [library]
 source-dir = "src"
