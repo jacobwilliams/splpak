@@ -66,6 +66,8 @@ jobs:
         lcov --capture --initial --base-directory . --directory ${{ env.COV_DIR }} --output-file ${{ env.COV_DIR }}/coverage.base --ignore-errors inconsistent
         lcov --capture           --base-directory . --directory ${{ env.COV_DIR }} --output-file ${{ env.COV_DIR }}/coverage.capture --ignore-errors inconsistent
         lcov --add-tracefile ${{ env.COV_DIR }}/coverage.base --add-tracefile ${{ env.COV_DIR }}/coverage.capture --output-file ${{ env.COV_DIR }}/coverage.info --ignore-errors inconsistent
+        # exclude the examples (built by fpm test but not run) and the dependencies (fplotlib):
+        lcov --remove ${{ env.COV_DIR }}/coverage.info '*/example/*' '*/build/dependencies/*' --output-file ${{ env.COV_DIR }}/coverage.info --ignore-errors inconsistent,unused
       env:
         COV_DIR: build/coverage
 
