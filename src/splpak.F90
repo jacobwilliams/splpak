@@ -529,9 +529,11 @@ subroutine splcw(me,ndim,xdata,l1xdat,ydata,wdata,ndata,xmin,xmax, &
     integer,intent(in) :: nwrk !! The length of the array `WORK` in the calling
                                !! program.  If
                                !! `NCOL = NODES(1)*...*NODES(NDIM)` is the total
-                               !! number of nodes, then a fatal error is
-                               !! diagnosed if `NWRK` is less than
-                               !! `NCOL*(NCOL+1)`.
+                               !! number of nodes, then `NWRK` must be at least
+                               !! `NCOL*(NCOL+5)/2 + 1`, plus an additional `NCOL`
+                               !! if `XTRAP` is nonzero.  `NCOL*(NCOL+1)` is
+                               !! sufficient when `NCOL >= 6`.  A larger `NWRK`
+                               !! (up to `(NCOL+1)*(number of rows)`) is faster.
     integer,intent(in) :: ndata !! The number of data points mentioned in the
                                 !! above arguments.
     real(wp),intent(in) :: xdata(l1xdat,ndata) !! A collection of locations for the data
@@ -652,8 +654,8 @@ subroutine splcw(me,ndim,xdata,l1xdat,ydata,wdata,ndata,xmin,xmax, &
                            !! number of nodes in the node grid.  This
                            !! total, `NCOL = NODES(1)*...*NODES(NDIM)`, is
                            !! also the number of columns in the least
-                           !! squares matrix.  The length of the array `WORK`
-                           !! must equal or exceed `NCOL*(NCOL+1)`.
+                           !! squares matrix.  See `NWRK` for the required
+                           !! length of the array `WORK`.
     real(wp),intent(out) :: coef(ncf) !! The array of coefficients computed by this
                                       !! routine.  Each coefficient corresponds to a
                                       !! particular basis function which in turn

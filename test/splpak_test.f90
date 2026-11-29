@@ -18,7 +18,7 @@
     integer,parameter :: nxdata = 20 !! number of points in x
     integer,dimension(ndim),parameter :: nodes = [10]
     integer,parameter :: ncol = product(nodes)
-    integer,parameter :: nwrk = ncol*(ncol+1) + 1   ! is doc wrong? do we need the + 1 (otherwise, it fails)...
+    integer,parameter :: nwrk = ncol*(ncol+1) !! size of the work array (see [[splcw]])
     integer,parameter :: ncf = ncol
     integer,parameter :: nxdata_est = 100 !! number of points for estimate plot
 
