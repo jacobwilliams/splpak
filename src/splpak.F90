@@ -686,6 +686,7 @@ subroutine splcw(me,ndim,xdata,l1xdat,ydata,wdata,ndata,xmin,xmax, &
                                   !!   zeros.
 
     real(wp),dimension(:),allocatable :: x
+    real(wp),dimension(:),allocatable :: row !! a row of the least squares matrix
     integer,dimension(:),allocatable :: nderiv,in,inmx
     real(wp) :: xrng,swght,rowwt,rhs,basm,reserr,totlwt,&
                 bump,wtprrc,expect,dcwght
@@ -754,6 +755,7 @@ subroutine splcw(me,ndim,xdata,l1xdat,ydata,wdata,ndata,xmin,xmax, &
             ' splcc or splcw - NCF (size of COEF) is too small')
         return
     end if
+    allocate(row(ncol))
     nwrk1 = 1
     mdata = ndata
     if (mdata<1) then
@@ -808,11 +810,11 @@ subroutine splcw(me,ndim,xdata,l1xdat,ydata,wdata,ndata,xmin,xmax, &
             x(idim) = xdata(idim,idata)
         end do
 
-        !  The COEF array serves as a row of least squares matrix.
+        !  The ROW array serves as a row of least squares matrix.
         !  Its value is zero except for columns corresponding to functions
         !  which are nonzero at X.
         do icol = 1,ncol
-            coef(icol) = 0.0_wp
+            row(icol) = 0.0_wp
         end do
 
         !  Compute the indices of basis functions which are nonzero at X.
@@ -834,7 +836,7 @@ subroutine splcw(me,ndim,xdata,l1xdat,ydata,wdata,ndata,xmin,xmax, &
 
             !  BASCMP computes ICOL and BASM where BASM is the value at X of
             !  the N-dimensional basis function corresponding to column ICOL.
-            coef(icol) = rowwt*basm
+            row(icol) = rowwt*basm
 
             !  Increment the basis indices.
             do idim = 1,me%mdim
@@ -846,11 +848,12 @@ subroutine splcw(me,ndim,xdata,l1xdat,ydata,wdata,ndata,xmin,xmax, &
         end do basis_index
 
         !  Send a row of the least squares matrix to the reduction routine.
-        call me%suprls(irow,coef,ncol,rhs,work(nwrk1),nwlft,coef,reserr,lserr)
+        call me%suprls(irow,row,ncol,rhs,work(nwrk1),nwlft,coef,reserr,lserr)
         if (lserr/=0) then
             ierror = 107
             call cfaerr(ierror, ' splcc or splcw - suprls failure '//&
                                 '(this usually indicates insufficient input data)')
+            return
         end if
     end do
 
@@ -883,12 +886,12 @@ subroutine splcw(me,ndim,xdata,l1xdat,ydata,wdata,ndata,xmin,xmax, &
         !  Assign each data point to a node, total the assignments for
         !  each node, and save in the workspace.
         totlwt = 0.0_wp
-        do idata = 1,mdata
+        count_data : do idata = 1,mdata
 
             ! BUMP is the weight associated with the data point.
             bump = 1.0_wp
             if (wdata(1)>=0.0_wp) bump = wdata(idata)
-            if (bump==0.0_wp) cycle
+            if (bump==0.0_wp) cycle count_data
 
             ! Find the nearest node.
             iin = 0
@@ -896,7 +899,7 @@ subroutine splcw(me,ndim,xdata,l1xdat,ydata,wdata,ndata,xmin,xmax, &
                 idim = me%mdim + 1 - idimc
                 inidim = int(me%dxin(idim)* (xdata(idim,idata)-xmin(idim))+0.5_wp)
                 ! Points not in range (+ or - 1/2 node spacing) are not counted.
-                if (inidim<0 .or. inidim>inmx(idim)) cycle
+                if (inidim<0 .or. inidim>inmx(idim)) cycle count_data
                 ! Compute linear address of node in workspace by Horner's method.
                 iin = (inmx(idim)+1)*iin + inidim
             end do
@@ -904,7 +907,7 @@ subroutine splcw(me,ndim,xdata,l1xdat,ydata,wdata,ndata,xmin,xmax, &
             ! Bump counter for that node.
             work(iin+1) = work(iin+1) + bump
             totlwt = totlwt + bump
-        end do
+        end do count_data
 
         ! Compute the expected weight per rectangle.
         wtprrc = totlwt/real(nrect,wp)
@@ -959,11 +962,11 @@ subroutine splcw(me,ndim,xdata,l1xdat,ydata,wdata,ndata,xmin,xmax, &
                 !  smoothing weight).
                 dcwght = swght*dcwght
 
-                !  The COEF array serves as a row of the least squares matrix.
+                !  The ROW array serves as a row of the least squares matrix.
                 !  Its value is zero except for columns corresponding to functions
                 !  which are non-zero at the node.
                 do icol = 1,ncol
-                    coef(icol) = 0.0_wp
+                    row(icol) = 0.0_wp
                 end do
 
                 !  The 2nd derivative of a function of MDIM variables may be thought
@@ -1008,7 +1011,7 @@ subroutine splcw(me,ndim,xdata,l1xdat,ydata,wdata,ndata,xmin,xmax, &
 
                             !  BASCMP computes ICOL and BASM where BASM is the value at X of the
                             !  N-dimensional basis function corresponding to column ICOL.
-                            coef(icol) = rowwt*basm
+                            row(icol) = rowwt*basm
 
                             !  Increment the basis indices.
                             do idim = 1,me%mdim
@@ -1022,12 +1025,13 @@ subroutine splcw(me,ndim,xdata,l1xdat,ydata,wdata,ndata,xmin,xmax, &
                         end do basis
 
                         !  Send row of least squares matrix to reduction routine.
-                        call me%suprls(irow,coef,ncol,rhs,work(nwrk1),nwlft,coef,reserr,lserr)
+                        call me%suprls(irow,row,ncol,rhs,work(nwrk1),nwlft,coef,reserr,lserr)
                         if (lserr/=0) then
                             ierror = 107
                             call cfaerr(ierror, &
                                 ' splcc or splcw - suprls failure '//&
                                 '(this usually indicates insufficient input data)')
+                            return
                         end if
                     end do
                 end do
@@ -1049,7 +1053,7 @@ subroutine splcw(me,ndim,xdata,l1xdat,ydata,wdata,ndata,xmin,xmax, &
 
     !  Call for least squares solution in COEF array.
     irow = 0
-    call me%suprls(irow,coef,ncol,rhs,work(nwrk1),nwlft,coef,reserr,lserr)
+    call me%suprls(irow,row,ncol,rhs,work(nwrk1),nwlft,coef,reserr,lserr)
     if (lserr/=0) then
         ierror = 107
         call cfaerr(ierror, &
@@ -1100,7 +1104,7 @@ function splde(me,ndim,x,nderiv,coef,xmin,xmax,nodes,ierror)
     real(wp),intent(in) :: x(ndim) !! an `ndim` vector describing the point in the
                                    !! independent variable space at which the
                                    !! spline is to be evaluated.
-    real(wp),intent(out) :: coef(*) !! the array of coefficients which determine the
+    real(wp),intent(in) :: coef(*) !! the array of coefficients which determine the
                                     !! spline.  each coefficient corresponds to a
                                     !! particular basis function which in turn
                                     !! corresponds to a node in the node grid.  this
@@ -1163,14 +1167,24 @@ function splde(me,ndim,x,nderiv,coef,xmin,xmax,nodes,ierror)
     real(wp) :: xrng,sum,basm
     integer :: iibmx,idim,nod,it,iib,icof
 
+    splde = 0.0_wp
     ierror = 0
-    me%mdim = ndim
-    if (me%mdim<1) then
+    if (ndim<1) then
         ierror = 101
         call cfaerr(ierror, &
             ' splfe or splde - NDIM is less than 1')
         return
     end if
+
+    ! the internal arrays are only allocated by splcw, so make sure
+    ! they exist (e.g., if this object was not used to compute coef):
+    if (.not. allocated(me%dx)) then
+        call me%destroy(ndim)
+    else if (size(me%dx)<ndim) then
+        call me%destroy(ndim)
+    end if
+    me%mdim = ndim
+
     iibmx = 1
     do idim = 1,me%mdim
         nod = nodes(idim)
@@ -1191,6 +1205,7 @@ function splde(me,ndim,x,nderiv,coef,xmin,xmax,nodes,ierror)
             ierror = 104
             call cfaerr(ierror, &
                 ' splde - NDERIV(IDIM) IS less than 0 or greater than 2 for some IDIM')
+            return
         end if
 
         !  DX(IDIM) is the node spacing along the IDIM coordinate.
@@ -1261,7 +1276,7 @@ function splfe(me,ndim,x,coef,xmin,xmax,nodes,ierror)
     real(wp) :: splfe
     integer,intent(in) :: ndim
     real(wp),intent(in) :: x(ndim)
-    real(wp),intent(out) :: coef(*)
+    real(wp),intent(in) :: coef(*)
     real(wp),intent(in) :: xmin(ndim)
     real(wp),intent(in) :: xmax(ndim)
     integer,intent(in) :: nodes(ndim)
