@@ -1100,7 +1100,7 @@ function splde(me,ndim,x,nderiv,coef,xmin,xmax,nodes,ierror)
                                !! spline is a function of `ndim` variables or
                                !! coordinates and thus a point in the
                                !! independent variable space is an `ndim` vector.
-                               !! `ndim` must be in the range `1 <= ndim <= 4`.
+                               !! `ndim` must be `>= 1`.
     real(wp),intent(in) :: x(ndim) !! an `ndim` vector describing the point in the
                                    !! independent variable space at which the
                                    !! spline is to be evaluated.
@@ -1159,7 +1159,7 @@ function splde(me,ndim,x,nderiv,coef,xmin,xmax,nodes,ierror)
     integer,intent(out) :: ierror !! an error flag with the following meanings:
                                   !!
                                   !! *   0  no error.
-                                  !! * 101  ndim is < 1 or is > 4.
+                                  !! * 101  ndim is < 1.
                                   !! * 102  nodes(idim) is < 4 for some idim.
                                   !! * 103  xmin(idim) = xmax(idim) for some idim.
                                   !! * 104  nderiv(idim) is < 0 or is > 2 for some idim.
